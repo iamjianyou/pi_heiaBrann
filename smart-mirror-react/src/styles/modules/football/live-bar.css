@@ -1,0 +1,592 @@
+/* ---- Live score bar (broadcast-style ongoing-match scoreline) ---- */
+.wcm-livebars {
+  display: flex;
+  flex-direction: row; /* two simultaneous live matches sit side by side */
+  flex-wrap: wrap; /* …and wrap to the next line if there are more */
+  align-items: flex-start;
+  gap: 28px; /* roomy spacing between multiple live bars */
+  margin-bottom: 6px; /* caption sits just below the bar now */
+  /* Headroom for the card markers that stand above each bar's top edge (see
+     .wcm-livebar-cards). */
+  padding-top: 10px;
+}
+/* Compact live bars: with 3+ matches live at once, shrink each bar (and the
+   gap) ~25% so all three fit on one row. */
+.wcm-livebars-compact {
+  gap: 14px;
+  padding-top: 8px; /* matches the compact cards' smaller overhang */
+}
+.wcm-livebars-compact .wcm-livebar {
+  height: 32px;
+  gap: 4px;
+}
+.wcm-livebars-compact .wcm-livebar-time {
+  padding: 0 8px;
+  gap: 5px;
+  font-size: 13px;
+}
+.wcm-livebars-compact .wcm-livebar-dot {
+  width: 7px;
+  height: 7px;
+}
+.wcm-livebars-compact .wcm-livebar-side {
+  gap: 5px;
+  padding: 0 4px;
+}
+.wcm-livebars-compact .wcm-livebar-cards {
+  top: -8px; /* 12px card → 8px clear, 4px in the pocket */
+}
+.wcm-livebars-compact .wcm-livebar-card {
+  width: 9px;
+  height: 12px;
+}
+.wcm-livebars-compact .wcm-livebar-card-count {
+  font-size: 9px;
+}
+.wcm-livebars-compact .wcm-livebar-abbr {
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+.wcm-livebars-compact .wcm-livebar-flag {
+  width: 24px;
+  height: 17px;
+}
+.wcm-livebars-compact .wcm-livebar-flag.wcm-livebar-flag-crest {
+  width: 28px;
+  height: 28px;
+}
+.wcm-livebars-compact .wcm-livebar-score {
+  min-width: 26px;
+  font-size: 16px;
+}
+.wcm-livebars-compact .wcm-livebar-trophy {
+  padding: 2px 6px;
+}
+.wcm-livebars-compact .wcm-livebar-logo {
+  height: 32px;
+}
+.wcm-livebars-compact .wcm-livebar-logo-league {
+  height: 24px;
+  max-width: 82px;
+}
+.wcm-livebars-compact .wcm-livebar-group {
+  font-size: 8px;
+}
+.wcm-livebar {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  height: 40px;
+  padding: 0 6px 0 0;
+  border-radius: 9px;
+  background: linear-gradient(
+    90deg,
+    rgba(190, 40, 40, 0.35) 0%,
+    rgba(0, 0, 0, 0.45) 30%,
+    rgba(0, 0, 0, 0.45) 70%,
+    rgba(40, 70, 190, 0.35) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-variant-numeric: tabular-nums;
+}
+/* A bar and, under it, its scorers. */
+.wcm-livebar-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+/* How far the match has got: a hairline under the bar that fills left to
+   right over the ninety minutes. The track is the bar's full width, the fill
+   the score boxes' mint — or the bar's own accent where it has one. */
+.wcm-livebar-progress {
+  height: 2px;
+  margin: 3px 6px 0 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+.wcm-livebar-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--wcm-accent, rgba(80, 230, 170, 0.9));
+  transition: width 1s linear;
+}
+/* Who scored and when: one line under the bar, however many goals, with
+   one scorer on it at a time and every minute of theirs after the name
+   (ScorerFlip in LiveScoreBar.tsx). The line is the one place they all
+   share: a scorer stands in it for a few seconds, then flips away as the
+   next flips in — under their own side's crest: the home side's reading on
+   from the home crest's left edge, the away side's ending at the away
+   crest's right edge. Where the crests are is measured, as --goal-home-x
+   and --goal-away-x (useSidesForScorers in LiveScoreBar.tsx); the line is
+   the bar's full width, so they are lengths in it as they are in the bar. */
+.wcm-livebar-goals {
+  position: relative;
+  height: 1.3em; /* the one line */
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  /* The line sits straight on the globe, so it carries its own shadow. */
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 0 6px rgba(0, 0, 0, 0.7);
+}
+/* The scorers under a side on a result card: one small line, indented under
+   the team's name (past the flag and its gap), cut short rather than wrapped
+   so the card grows by a line per scoring side and no more. */
+.wcm-card-goals {
+  padding-left: 27px; /* flag 20px + gap 7px */
+  margin-top: -2px;
+  margin-bottom: 2px;
+  font-size: 10.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.6);
+}
+.wcm-card-goal-name {
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+/* Crests are wider than flags, so the indent follows. */
+.wcm-strip .wcm-card-goals.wcm-card-goals-crest {
+  padding-left: 31px;
+}
+/* A scorer on the line. Laid over the line, not in it, so the one leaving
+   and the one arriving can share it. A name too long for the bar is cut
+   short with an ellipsis; the padding (taken back by the offsets) is room
+   for the text's shadow, which the cut would otherwise take off too. */
+.wcm-livebar-goal {
+  position: absolute;
+  top: -4px;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wcm-livebar-goal-home {
+  left: calc(var(--goal-home-x, 6px) - 6px);
+  max-width: calc(100% - var(--goal-home-x, 6px) + 12px);
+}
+.wcm-livebar-goal-away {
+  right: calc(var(--goal-away-x, 6px) - 6px);
+  max-width: calc(100% - var(--goal-away-x, 6px) + 12px);
+}
+/* The flip, half a second in all: the scorer on show tips back out of
+   sight, then the next tips forward into place. Transforms and opacity
+   only, twice a flip, so it costs the Pi next to nothing. The depth
+   (perspective) is in each scorer's own transform, not on the line: seen
+   from the middle of the line, a name at its end would lean sideways as it
+   turned. Keep the two halves' sum in step with the comment on
+   SCORER_HOLD_MS in LiveScoreBar.tsx. */
+.wcm-livebar-goal-out {
+  animation: wcm-goal-flip-out 250ms ease-in both;
+}
+.wcm-livebar-goal-in {
+  animation: wcm-goal-flip-in 250ms 250ms ease-out both;
+}
+@keyframes wcm-goal-flip-out {
+  from {
+    transform: perspective(160px) rotateX(0);
+  }
+  to {
+    transform: perspective(160px) rotateX(90deg);
+    opacity: 0;
+  }
+}
+@keyframes wcm-goal-flip-in {
+  from {
+    transform: perspective(160px) rotateX(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: perspective(160px) rotateX(0);
+  }
+}
+.wcm-livebar-goal-name {
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+.wcm-livebar-goal-time {
+  color: rgba(255, 255, 255, 0.6);
+}
+.wcm-livebars-compact .wcm-livebar-goals {
+  margin-top: 3px;
+  font-size: 10px;
+}
+/* Vertical divider sitting in the gap before each bar after the first. */
+.wcm-livebar-wrap:not(:first-child) > .wcm-livebar::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.3);
+}
+/* White time pill on the far left (match clock + the single live dot). */
+.wcm-livebar-time {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* space between the live dot and the clock */
+  padding: 0 12px;
+  border-radius: 8px 0 0 8px;
+  background: #f3f3f3;
+  color: #111;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+}
+/* Pre-kickoff "Kommer snart" label: smaller, wraps to two short lines, and a
+   calmer (not match-live) tint so it reads as upcoming, not in-progress. */
+.wcm-livebar-time.soon {
+  padding: 0 8px;
+  max-width: 58px;
+  font-size: 9px;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: uppercase;
+  background: #d8d8d8;
+}
+.wcm-livebar-side {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 6px;
+}
+.wcm-livebar-flag {
+  height: 22px;
+  width: 30px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.wcm-livebar-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  animation: wc-pulse 1.4s ease-in-out infinite;
+}
+.wcm-livebar-abbr {
+  color: #fff;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+/* Cards are tucked into the bar's top edge like a card into a pocket: two
+   thirds stand above the bar, the bottom third disappears behind its surface. */
+.wcm-livebar-side {
+  position: relative;
+}
+.wcm-livebar-cards {
+  position: absolute;
+  z-index: -1;
+  top: -10px; /* card is 15px tall → 10px clear, 5px in the pocket */
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+/* Anchored to each side's inner end, so the pair sits over the team code and
+   mirrors across the bar the way the crests already do. */
+.wcm-livebar-cards-home {
+  right: 6px;
+}
+.wcm-livebar-cards-away {
+  left: 6px;
+}
+/* The hairline is structural, not decoration: the bar's own background fades
+   to rgba(190, 40, 40, 0.35) at the home end and the score chips beside it
+   are red in this row, so a bare red card would sink into its surroundings. */
+.wcm-livebar-card {
+  width: 11px;
+  height: 15px;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.wcm-livebar-card-red {
+  background: #e5342b;
+}
+.wcm-livebar-card-yellow {
+  background: #f2c318;
+}
+.wcm-livebar-card-count {
+  align-self: flex-start;
+  padding-top: 1px;
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+/* Mint score boxes flanking the trophy. */
+.wcm-livebar-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  align-self: stretch;
+  background: rgba(80, 230, 170, 0.85);
+  color: #06281d;
+  font-weight: 800;
+  font-size: 20px;
+}
+.wcm-livebar-trophy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  align-self: stretch;
+  padding: 2px 8px;
+  background: rgba(0, 0, 0, 0.7);
+  font-size: 18px;
+}
+.wcm-livebar-group {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
+}
+.wcm-livebar-logo {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+/* Reusable center logo for a domestic league (e.g. Eliteserien): the dark
+   logo sits on a light chip so it reads against the bar, and its wide
+   wordmark gets room without swelling the bar height. */
+.wcm-livebar-center-logo {
+  background: rgba(255, 255, 255, 0.94);
+}
+.wcm-livebar-logo-league {
+  height: 30px;
+  width: auto;
+  max-width: 104px;
+}
+/* Square club crests in the live bar (contained, no crop/squish) — country
+   flags stay rectangular via .wcm-livebar-flag above. */
+.wcm-livebar-flag.wcm-livebar-flag-crest {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 0;
+}
+/* Row 2 / Row 3 captions sit flush with the panel's left edge. */
+.wcm-row-label-indent {
+  padding-left: 0;
+}
+.wcm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start; /* cards take their natural height (don't stretch to the tall Norway card) */
+  gap: 10px;
+  padding-bottom: 6px;
+}
+.wcm-card {
+  position: relative; /* anchor for the Norway Viking-hat badge */
+  flex: 0 0 auto;
+  min-width: 150px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  /* Darker fill (was a faint white wash) so white text/scores read clearly
+     over the busy background photo. */
+  background: rgba(6, 10, 18, 0.42);
+  text-align: left;
+}
+/* Make every row-1 match card a touch smaller, Norway included, so the
+   Norway card no longer towers over the rest. */
+.wcm-card {
+  transform: scale(0.9);
+  transform-origin: left center; /* shrink from the left so the first card stays flush */
+}
+/* Row 2 highlight: results played yesterday or before 07:00 this morning. */
+/* Finished cards: a left-side amber bar (same single-edge style as the green
+   AVSPARK bar), inset from the rounded corners. */
+.wcm-card.wcm-recent::before,
+.wcm-card.wcm-older::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  border-radius: 1px;
+  background: rgba(216, 188, 46, 0.9);
+}
+.wcm-card.wcm-older::before {
+  background: rgba(216, 188, 46, 0.4);
+}
+/* Row 1 matches kicking off today or before 07:00 tomorrow (the "AVSPARK"
+   cards) get a green ring, mirroring the amber "SLUTT" ring on finished
+   cards. */
+/* A thin straight green bar down the left edge, inset from the rounded
+   corners (so it doesn't curve at top-left / bottom-left). */
+.wcm-card.wcm-soon:not(.wcm-norway)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  border-radius: 1px;
+  background: rgba(119, 248, 107, 0.9);
+}
+/* "SLUTT" badge pinned to the top-right of a finished card. */
+.wcm-slutt {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(216, 188, 46, 0.9);
+  color: #1a1500;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+/* Faded badge for older finishes, matching their dimmer ring. */
+.wcm-card.wcm-older .wcm-slutt {
+  background: rgba(216, 188, 46, 0.45);
+  color: rgba(26, 21, 0, 0.7);
+}
+/* Viking hat marking any match that involves Norway. */
+.wcm-viking {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 34px;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+}
+.wcm-strip .wcm-viking {
+  width: 30px;
+}
+/* On a merged card the competition watermark already owns that corner, and
+   the two drawn on top of each other read as one muddle — so the helmet steps
+   aside there. The navy/red-blue Norway border still marks the card as ours. */
+.wcm-strip .wcm-multi .wcm-viking {
+  display: none;
+}
+.wcm-marquee .wcm-viking {
+  width: 28px;
+}
+/* Norway cards: a Haaland photo on the left, the match details on the right. */
+.wcm-norway {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+/* Upcoming Norway cards get the countdown-style navy surface with a static
+   red/blue Norway border (no rotation). */
+.wcm-norway.wcm-upcoming {
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(135deg, rgba(16, 30, 58, 0.92), rgba(0, 0, 0, 0.8))
+      padding-box,
+    linear-gradient(135deg, #ef2b2d, #ff7e7e 45%, #002868) border-box;
+}
+.wcm-haaland {
+  height: 78px;
+  width: auto;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  object-fit: contain;
+}
+/* In the compact "Nylig spilt" row, keep Norway cards the same box size as
+   the other played cards: drop the side-by-side layout (back to a normal
+   block card at the shared 120px width) and tuck a small Haaland cutout into
+   the bottom-right corner. */
+.wcm-strip-played .wcm-norway {
+  display: block;
+}
+/* No Haaland cutout in ANY of the still strips — "Nylig spilt" and "Neste
+   kamper denne uken" alike. Those cards are a fixed 80px box and `.wcm-card`
+   lays out as a COLUMN flex, so the 78px cutout does not sit beside the text
+   as `.wcm-norway`'s flex rule intends: it stacks on top of the card body and
+   pushes both team lines out through the bottom, where `overflow: hidden`
+   eats them. A Norway fixture then reads as a date and a round with no teams
+   at all. The side-by-side treatment belongs to the roomier marquee cards. */
+.wcm-strip .wcm-haaland {
+  display: none;
+}
+/* A match under way. It no longer reaches any card row — the live bar is the
+   one place a live match is drawn now, for the league's own matches and the
+   merged European ones alike — so this is only the tint, kept for a card that
+   finds its way here again. */
+.wcm-live {
+  background: rgba(40, 200, 60, 0.18);
+}
+/* Upcoming matches kicking off later this week (Row 2 carousel) — tinted blue. */
+.wcm-thisweek {
+  /* background: rgba(14, 87, 213, 0.26); */
+}
+.wcm-top {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+/* "AVSPARK" (kick-off) tag before an upcoming match's time — green, to pair
+   with the green card ring (like the amber SLUTT badge on finished cards). */
+.wcm-avspark {
+  display: block;
+  width: fit-content; /* hug the text, and avoid the tall inline line-box gap */
+  margin-bottom: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(119, 248, 107, 0.9);
+  color: #0c2e0a;
+  font-weight: 700;
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+}
+/* Domestic-league mode (e.g. Eliteserien): swap the World Cup mint-green
+   accents for the competition's blue. */
+.wcm-league {
+  --wcm-accent: #1a56b8;
+}
+.wcm-league .wcm-livebar-score {
+  background: var(--wcm-accent);
+  color: #fff;
+}
+.wcm-league .wcm-avspark {
+  background: var(--wcm-accent);
+  color: #fff;
+}
+.wcm-league .wcm-card.wcm-soon:not(.wcm-norway)::before {
+  background: var(--wcm-accent);
+}
+.wcm-live-dot {
+  width: 16px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff4d4d;
+  animation: wc-pulse 1.4s ease-in-out infinite;
+}
+@keyframes wc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}

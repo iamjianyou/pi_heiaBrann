@@ -1,0 +1,80 @@
+/* ---- Conference League row (one club's European campaign) ---- */
+.cl {
+  margin-top: 4px;
+  /* Same fade-in as the row-2 swap, so taking over the slot doesn't just pop. */
+  animation: wcm-row-fade 0.4s ease both;
+}
+/* Competition logo in front of the row caption (the panel title names the
+   competition in text; this marks which row is the European one at a glance). */
+.cl-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.cl-label-logo {
+  height: 20px;
+  width: auto;
+}
+/* Between rounds (next opponent not drawn yet), or once the club is out: a
+   dashed chip on the caption line saying where the campaign stands. */
+.cl-wait {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  color: var(--color-text-dimmed);
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* Grouped tournament tables (World Cup): a 4-per-row grid of group cards. */
+.lt-groups {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  justify-content: center;
+  gap: 12px 28px;
+  margin-top: 14px;
+}
+.lt-group {
+  text-align: left;
+}
+/* The followed team's group (e.g. Norway in Group I) is outlined. */
+.lt-group-highlight {
+  border: 1px solid rgba(234, 224, 224, 0.626);
+  border-radius: 8px;
+  padding: 5px 8px;
+  margin: -5px -8px;
+}
+.lt-group-title {
+  margin-bottom: 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--color-text-dimmed);
+}
+/* "SLUTT" tag next to a finished group's name — same gold badge as Row 2. */
+.lt-slutt {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(216, 188, 46, 0.9);
+  color: #1a1500;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.lt-group .lt-table {
+  font-size: 12px;
+}
+.lt-group .lt-table th,
+.lt-group .lt-table td {
+  padding: 0 4px;
+}
+.lt-group .lt-badge {
+  height: 12px;
+  max-width: 18px;
+  margin-right: 3px;
+}

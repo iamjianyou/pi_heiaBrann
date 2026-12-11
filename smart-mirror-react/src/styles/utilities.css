@@ -1,0 +1,40 @@
+/* ---- Text utilities ---- */
+.dimmed {
+  color: var(--color-text-dimmed);
+}
+.normal {
+  color: var(--color-text);
+}
+.bright {
+  color: var(--color-text-bright);
+}
+.thin {
+  font-weight: 300;
+}
+.light {
+  font-weight: 300;
+}
+.bold {
+  font-weight: 700;
+}
+.xsmall {
+  font-size: 15px;
+  line-height: 20px;
+}
+.small {
+  font-size: 18px;
+  line-height: 23px;
+}
+.medium {
+  font-size: 28px;
+  line-height: 33px;
+}
+.large {
+  font-size: 60px;
+  line-height: 62px;
+}
+.xlarge {
+  font-size: 65px;
+  line-height: 70px;
+  letter-spacing: -2px;
+}

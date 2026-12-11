@@ -1,0 +1,196 @@
+/* ---- World Cup top scorers (golden boot) — Row 2 (swaps with Nylig spilt) ---- */
+.wcs {
+  margin-top: 4px;
+  /* Reserve the same height as the "Nylig spilt" row (.wcm-played) so
+     swapping between them doesn't change the panel's height and shift the
+     bracket below. */
+  min-height: var(--wc-row2-h);
+  animation: wcm-row-fade 0.4s ease both;
+}
+/* Row-2 swap: the block fades in while its cards "bloom" up in a quick
+   left-to-right ripple — lively but restrained. */
+@keyframes wcm-row-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wcm-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.wcs-card,
+.wcm-strip-played .wcm-card {
+  animation: wcm-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: center bottom;
+}
+/* Stagger the ripple across the row; cap it so a long row doesn't drag on. */
+.wcs-card:nth-child(1),
+.wcm-strip-played .wcm-card:nth-child(1) {
+  animation-delay: 0s;
+}
+.wcs-card:nth-child(2),
+.wcm-strip-played .wcm-card:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.wcs-card:nth-child(3),
+.wcm-strip-played .wcm-card:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.wcs-card:nth-child(4),
+.wcm-strip-played .wcm-card:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.wcs-card:nth-child(5),
+.wcm-strip-played .wcm-card:nth-child(5) {
+  animation-delay: 0.16s;
+}
+.wcs-card:nth-child(6),
+.wcm-strip-played .wcm-card:nth-child(6) {
+  animation-delay: 0.2s;
+}
+.wcs-card:nth-child(n + 7),
+.wcm-strip-played .wcm-card:nth-child(n + 7) {
+  animation-delay: 0.24s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcs,
+  .wcs-card,
+  .wcm-strip-played .wcm-card {
+    animation: none;
+  }
+  .wcm-view,
+  .wcm-view-active {
+    transition: none;
+  }
+}
+.wcs-strip {
+  display: flex;
+  /* Single line, exactly like the "Nylig spilt" strip (.wcm-strip-played) —
+     if this wrapped to two rows while Nylig spilt stayed one, the Row-2 swap
+     would change height and shift everything below. */
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+  gap: 8px;
+}
+/* Match-card style box per scorer — sized to match the "Nylig spilt" cards
+   (same 120px width) so the Row-2 swap doesn't shift the layout. */
+.wcs-card {
+  position: relative; /* anchor for the rank badge */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: var(--wc-card-w);
+  /* Same box as the "Nylig spilt" card (.wcm-strip-played .wcm-card) — same
+     width AND a FIXED height — so the Row-2 swap between them can't change
+     the row height and shift everything below. */
+  height: var(--wc-row2-h);
+  overflow: hidden;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+/* Crown on the top-left of the pinned player currently leading the goal race. */
+.wcs-crown {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: 14px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+/* Ranking number (1, 2, 3 …) pinned to the top-right corner of each card. */
+.wcs-rank {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+.wcs-photo-wrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #2a2f3a;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+/* Fallback initial behind the photo (shown when the headshot is missing). */
+.wcs-initial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+}
+.wcs-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #2a2f3a;
+}
+/* Wikipedia match photos have the head near the top — shift the crop up so
+   the whole head shows with a little headroom (ESPN headshots stay centred). */
+.wcs-photo-wiki {
+  object-position: 50% 12%;
+}
+.wcs-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.wcs-flag {
+  width: 16px;
+  height: 11px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 2px;
+}
+.wcs-name {
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Goals + assists row. */
+.wcs-stats {
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--color-text-dimmed);
+}
+.wcs-stat b {
+  font-size: 12px;
+  color: var(--color-text-bright);
+}
+.wcs-goals b {
+  color: #ffcf3a;
+}
+.wcs-assists b {
+  color: #4cc9f0;
+}

@@ -1,0 +1,6 @@
+[Unit]
+Description=Smart Mirror auto-update (poll GitHub, deploy on a new commit)
+
+[Service]
+Type=oneshot
+ExecStart=/home/bhd/Documents/pi_heiaBrann/deploy/auto-update.sh

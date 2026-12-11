@@ -1,0 +1,95 @@
+/* ---- World Cup match strip (results · live · upcoming) ---- */
+.wcm {
+  /* Fill the panel; the panel itself caps the width (see top.center .container). */
+  max-width: 100%;
+}
+/* The panel title: small, light capitals in the captions' size, so it names
+   the panel without taking a line's worth of bold type away from the
+   matches. Centred on a line of its own only while there is nothing else
+   (loading, no matches). */
+.wcm-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+}
+/* Over the rows, the title shares the first caption's line, at its right
+   end. `top` and the line height are the caption's own (.wcm-row-label in
+   styles/glass/football-panel.css), so the two read as one line. */
+.wcm-title-inline {
+  position: absolute;
+  top: 4px;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  text-align: right;
+  pointer-events: none;
+}
+/* World Cup trophy icon after the title (replaces the ⚽). */
+.wcm-title-trophy {
+  height: 1.5em;
+  width: auto;
+  vertical-align: middle;
+  margin-left: 8px;
+  position: relative;
+  top: -1px;
+}
+.wcm-status {
+  padding: 6px 0;
+  text-align: center;
+}
+/* Left-aligned caption above each row. */
+.wcm-row-label {
+  margin: 4px 0;
+  text-align: left;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  color: var(--color-text-dimmed);
+  /* Sits directly on the background photo — a shadow keeps it readable. */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+/* The panel's single rotating row: its views (next fixtures ⇄ results ⇄
+   upcoming carousel ⇄ scorers) take turns in this one slot. */
+.wcm-rotate {
+  position: relative; /* the views stack here, one on top of the other */
+  min-height: var(--wc-row-h);
+}
+/* One view of the rotating row. All of them stay in the DOM, stacked in the
+   same spot, and a change of view is a CROSSFADE: the outgoing one fades out
+   while the incoming one fades in, so the slot is never empty mid-change. */
+.wcm-view {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s ease,
+    visibility 0s linear 0.55s;
+}
+.wcm-view-active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+  transition:
+    opacity 0.55s ease,
+    visibility 0s;
+}
+/* visibility:hidden (unlike display:none) keeps animations running, so park
+   the carousel while it's off-screen. */
+.wcm-view:not(.wcm-view-active) .wcm-marquee-track {
+  animation-play-state: paused;
+}
+/* Quiet hours: freeze every scrolling row in the panel. */
+.wcm-quiet .wcm-marquee-track {
+  animation-play-state: paused;
+}

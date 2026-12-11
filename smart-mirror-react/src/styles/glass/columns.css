@@ -1,0 +1,284 @@
+/* ---- Liquid glass: what is in the side columns ---------------------------
+   How the clock, the headings and the forecast are set when they stand on a
+   pane in a side column (the pane itself is glass/pane.css). */
+
+/* The date (and, in Wenzhou, the lunar date): labels over the time, small
+   enough for the longest ("onsdag 30. september 2026") to fit the pane on
+   one line. */
+:is(.region.top.left, .region.top.right) .clock .date,
+:is(.region.top.left, .region.top.right) .clock .lunar-date,
+:is(.region.top.left, .region.top.right) .clock .clock-place {
+  font-size: 21px;
+  line-height: 1.25;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+}
+/* The stacked clock (Wenzhou with its lunar date): in the date lines the
+   month and day big and white, the year small and quiet before it — each
+   line shorter than the weekday-and-time line above, which sets the width:
+   "星期三 08:08⁰⁸" at 58px fits the pane's 304px with ~15px to spare. */
+:is(.region.top.left, .region.top.right) .clock.clock-stacked .time {
+  font-size: 58px;
+  line-height: 1;
+}
+:is(.region.top.left, .region.top.right) .clock.clock-stacked .date,
+:is(.region.top.left, .region.top.right) .clock.clock-stacked .lunar-date,
+:is(.region.top.left, .region.top.right) .clock.clock-stacked .clock-place {
+  font-size: 31px;
+  line-height: 1.22;
+  color: #fff;
+}
+:is(.region.top.left, .region.top.right) .clock.clock-stacked .clock-small {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.62);
+}
+/* Headings sit inside the pane as quiet labels, not ruled-off titles. */
+:is(.region.top.left, .region.top.right) header {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.7);
+}
+/* Every heading and subheading in the two columns' panes sits at the inner
+   edge, toward the middle of the screen, the two columns mirroring each
+   other: at the right in the left column ("90 min nedbørsvarsel",
+   "Bergen", "Neste 9 dager", "Neste 24 timer"), at the left in a right
+   one, though each column is otherwise set to its outer edge. The rain line under the 24-hour
+   heading follows (.rain-summary in styles/modules/weather.css). */
+.region.top.left header {
+  text-align: right;
+}
+.region.top.right header {
+  text-align: left;
+}
+/* The forecast pane holds still: one height for both views, the cap, so it
+   does not grow and shrink every 12s as they take turns — only what is in
+   it cross-fades. The 24 hours fill it, every one of them (set close, below);
+   the ten days sit whole at the top with clear glass under them. The cap
+   keeps the pane clear of the "På skjermen" list on a 1080-tall screen.
+   Only its last few pixels fade, for when there is less room (a rain strip
+   above) and the list has to be cut — measured from the top, so the shorter
+   view is never caught in it. */
+:is(.region.top.left, .region.top.right) .weather-rotator.crossfade {
+  /* As far as the room goes (below), so the pane meets the one under it —
+     "På skjermen", Dagens vits — with the column's own gap. The 24 hours
+     need 527px of it; 620px is only a ceiling for a screen with nothing
+     below. */
+  --glass-forecast-max: 620px;
+  /* Lower still when the column has less room: the rain strip or a typhoon
+     map above. --weather-room (Weather.tsx) is the room from the slot's top
+     down to what stands below the column ("På skjermen", Dagens vits) or
+     the foot of the screen; the pane's own foot (16px) and the column's
+     gap (6px) come off it. Never below a few rows. */
+  --glass-forecast-cap: max(
+    96px,
+    min(var(--glass-forecast-max), calc(var(--weather-room, 9999px) - 22px))
+  );
+  /* Always the cap (the 24 hours are taller than it). It moves only when
+     the room does — a rain strip turning up above — and then eases. */
+  height: var(--glass-forecast-cap);
+  overflow: hidden;
+  transition: height 1.2s cubic-bezier(0.3, 0.7, 0.2, 1);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--glass-forecast-cap) - 20px),
+    transparent calc(var(--glass-forecast-cap) - 2px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--glass-forecast-cap) - 20px),
+    transparent calc(var(--glass-forecast-cap) - 2px)
+  );
+}
+/* The ten days, as a list on glass: every day at full strength (they all
+   fit, so none needs fading away), a hairline between rows, the day at the
+   left and the temperatures in a column at the right — and the 24 hours
+   set the same way, the Wenzhou one too, whose column is otherwise set to
+   the right.
+   Their width is the one thing that changes with the glass: across the pane
+   on glass, where they read as a list, and closed up to their own width when
+   it clears, set to the column's outer edge — without the glass the spread
+   reads as gaps. The width eases over the glass's own fade (interpolate-size
+   lets it run to and from the content's width), so the columns slide in and
+   out with it; rows, alignment and spacing are the same either way, so
+   nothing else moves. */
+:is(.region.top.left, .region.top.right) {
+  interpolate-size: allow-keywords;
+}
+:is(.region.top.left, .region.top.right) :is(.weather.forecast, .weather.hourly) {
+  width: fit-content;
+  transition: width 2s ease-in-out;
+}
+body:not(.glass-clear) :is(.region.top.left, .region.top.right) :is(.weather.forecast, .weather.hourly) {
+  width: 100%;
+}
+/* In the rotating slot it is the whole view that closes up, not each list:
+   headings, the rain line and the lists together, to the widest of them,
+   so the headings (at the inner edge, below) stay with the lists instead
+   of being left out at the pane's far edge. The lists then fill the view,
+   so the core of the day and the ten days under it are one width. Set to
+   the column's outer edge like the lists were; the outgoing layer, being
+   absolutely placed, is pinned to that edge by its own side. */
+:is(.region.top.left, .region.top.right) .weather-layer {
+  width: fit-content;
+  transition: width 2s ease-in-out;
+}
+body:not(.glass-clear) :is(.region.top.left, .region.top.right) .weather-layer {
+  width: 100%;
+}
+:is(.region.top.left, .region.top.right) .weather-layer :is(.weather.forecast, .weather.hourly) {
+  width: 100%;
+  transition: none;
+}
+.region.top.right .weather-layer {
+  margin-left: auto;
+}
+.region.top.right .weather-rotator.crossfade .weather-layer.outgoing {
+  left: auto;
+}
+/* Spacing and row padding in both, so the rows hold still (the hairline
+   fades with the glass, but its pixel stays). */
+:is(.region.top.left, .region.top.right) .weather.forecast {
+  margin-top: 2px;
+  border-spacing: 0;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast tr {
+  opacity: 1 !important;
+}
+/* The 24 hours, all of them, at full strength — none fades, the evening as
+   readable as the next hour — with a hairline between them, as between the
+   days. Their rows are as roomy as the pane allows: the room the slot's cap
+   (--glass-forecast-cap, below) leaves once the heading and the rain line
+   (about 53px), the 23 hairlines and the 20px the cap's foot fades are
+   taken off, shared by the 24 hours. From 19px (with 17px type) when the
+   pane is short, as when a rain strip stands above it, up to 24px; 21–22px
+   on the full 620px pane. The core of the day above the ten days
+   (modules/weatherView/Forecast.tsx) is set the same, so an hour looks
+   alike in both views. Without the slot (one view only) they keep 19px. */
+:is(.region.top.left, .region.top.right) .weather.hourly {
+  --hour-line: clamp(
+    19px,
+    calc((var(--glass-forecast-cap, 556px) - 100px) / 24),
+    24px
+  );
+  margin-top: 4px;
+  border-spacing: 0;
+  font-size: clamp(17px, calc(var(--hour-line) - 4px), 18px);
+  line-height: var(--hour-line);
+}
+/* The hairline between the hours stays at the same strength whatever the
+   glass (unlike the days' below, which fade with --glass-a), so the rows
+   still read as rows on clear glass: in the 24-hour table and in the core
+   of the day above the ten days, on both sides. */
+:is(.region.top.left, .region.top.right) .weather.hourly tr + tr td {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+:is(.region.top.left, .region.top.right) .weather.hourly .forecast-icon {
+  font-size: clamp(17px, calc(var(--hour-line) - 4px), 18px);
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr {
+  opacity: 1 !important;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast td {
+  padding: 4px 4px;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast tr + tr td {
+  border-top: 1px solid rgba(255, 255, 255, calc(0.1 * var(--glass-a)));
+}
+:is(.region.top.left, .region.top.right) .weather.forecast .day {
+  padding-left: 2px;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast .temp-max,
+:is(.region.top.left, .region.top.right) .weather.forecast .temp-min {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast .temp-min {
+  padding-right: 2px;
+  color: rgba(255, 255, 255, 0.55);
+}
+:is(.region.top.left, .region.top.right) .weather.forecast td,
+:is(.region.top.left, .region.top.right) .weather.hourly td {
+  text-align: left;
+}
+:is(.region.top.left, .region.top.right) .weather.forecast .forecast-icon,
+:is(.region.top.left, .region.top.right) .weather.hourly .forecast-icon {
+  text-align: center;
+}
+:is(.region.top.left, .region.top.right) .weather.hourly .temp,
+:is(.region.top.left, .region.top.right) .weather.hourly .precip {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* The hour we are in, picked out as a pill of thicker glass: one piece
+   behind the whole row (drawn from its first cell), so there are no seams
+   between the cells. */
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-now {
+  position: relative;
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-now td:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  opacity: var(--glass-a);
+}
+/* The core of the day (`coreHours` in the weather config, 08:00–16:00):
+   a thin, soft white line down the left of its rows in the 24-hour table,
+   and nothing else, so the table keeps its plain look beside the blue of
+   the rain and the hour-now pill. Drawn a row at a time from each first
+   cell, stopping short at the run's two ends (hour-core-first and -last,
+   from modules/weatherView/Hourly.tsx) so it reads as a bracket. It stays
+   inside the table, as the view's slot clips whatever pokes out of it
+   (overflow: hidden on .weather-rotator.crossfade above), and the hours of
+   every row step in 6px to make room for it. It does not fade with the
+   glass (--glass-a): it says something about the day, so it must read on
+   clear glass too. */
+:is(.region.top.left, .region.top.right)
+  .weather-hourly-wrap
+  .weather.hourly:has(tr.hour-core)
+  td:first-child {
+  padding-left: 10px;
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-core {
+  position: relative;
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-core td:first-child::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.6);
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-core-first td:first-child::after {
+  top: 3px;
+  border-top-left-radius: 1px;
+  border-top-right-radius: 1px;
+}
+:is(.region.top.left, .region.top.right) .weather.hourly tr.hour-core-last td:first-child::after {
+  bottom: 3px;
+  border-bottom-left-radius: 1px;
+  border-bottom-right-radius: 1px;
+}
+/* The core of the day above the ten days (modules/weatherView/Forecast.tsx):
+   each with its own quiet heading, the same as the pane's, and a clear gap
+   between them so they read as two lists. */
+:is(.region.top.left, .region.top.right) .weather-core {
+  margin-bottom: 22px;
+}
+:is(.region.top.left, .region.top.right) .weather-core-head,
+:is(.region.top.left, .region.top.right) .weather-days-head {
+  margin-bottom: 4px;
+}

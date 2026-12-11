@@ -1,0 +1,123 @@
+/* ---- 90-minute precipitation nowcast (YR-style radar strip) ---- */
+.nowcast {
+  /* White edge on a blue body, as YR draws it: the fill carries the "water"
+     reading and the edge only has to be legible, which white manages against
+     both the blue beneath it and whatever photo is behind. */
+  --nowcast-line: #ffffff;
+  --nowcast-fill-top: rgba(96, 178, 235, 0.62);
+  --nowcast-fill-bottom: rgba(96, 178, 235, 0.05);
+  /* The key's drops read as water, leaving white to mark the series itself. */
+  --nowcast-drop: rgba(158, 214, 250, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: wc-panel-fade 0.6s ease-in-out;
+}
+/* Plot beside the droplet key. The key is a few pixels wide, where the old
+   band names took a quarter of the column. */
+.nowcast-plotrow {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+.nowcast-chart {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 70px;
+}
+/* One drop per band, centred on the gridline it belongs to — `bottom` comes
+   from the same fraction the line is drawn at, so the two can't drift apart. */
+.nowcast-levels {
+  position: relative;
+  flex: none;
+  width: 9px;
+}
+.nowcast-levels span {
+  position: absolute;
+  left: 0;
+  display: block;
+  transform: translateY(50%);
+}
+.nowcast-drop {
+  display: block;
+  fill: var(--nowcast-drop);
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+.nowcast-svg {
+  /* Stretched to the column's width — the stroke is held constant with
+     vector-effect, which is what makes the non-uniform scaling safe. */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.nowcast-band-line {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.nowcast-area {
+  stroke: none;
+}
+.nowcast-line {
+  fill: none;
+  stroke: var(--nowcast-line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* The strip sits directly on the background photo, so a white edge needs
+     the same shadow treatment the captions get to survive a bright frame
+     behind it. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+/* Zero-size anchor pinned to the heaviest point; the marker and its value
+   hang off it, so both follow the data without any second set of coordinates. */
+.nowcast-peak {
+  position: absolute;
+}
+.nowcast-peak-dot {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 7px;
+  height: 7px;
+  margin: 0 0 -3.5px -3.5px;
+  border-radius: 50%;
+  background: var(--nowcast-line);
+  /* Dark ring so the marker stays legible where it lands on the line's own fill. */
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+.nowcast-peak-value {
+  position: absolute;
+  bottom: 9px;
+  white-space: nowrap;
+  line-height: 1;
+  color: var(--color-text-bright);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+/* Swung inward at the ends, and below the marker when the peak nears the
+   ceiling, so the number never leaves the plot. */
+.nowcast-peak-mid .nowcast-peak-value {
+  left: 0;
+  transform: translateX(-50%);
+}
+.nowcast-peak-start .nowcast-peak-value {
+  left: 0;
+}
+.nowcast-peak-end .nowcast-peak-value {
+  right: 0;
+}
+.nowcast-peak-below .nowcast-peak-value {
+  bottom: auto;
+  top: 9px;
+}
+.nowcast-axis {
+  display: flex;
+  justify-content: space-between;
+  line-height: 1;
+  /* Clears the droplet gutter (9px + the 5px row gap) so "Nå" and the last
+     tick sit under the plot's own ends. */
+  padding-right: 14px;
+}

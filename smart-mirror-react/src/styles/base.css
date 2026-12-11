@@ -1,0 +1,70 @@
+/* Styling adapted from MagicMirror²'s main.css plus the user's custom.css:
+   dark background, Nunito typography, absolutely-positioned regions, the
+   dimmed/normal/bright + size utility classes, a full-screen background
+   slideshow behind everything, and white text for readability over photos. */
+
+:root {
+  --color-text: #dcdcdc;
+  --color-text-dimmed: #d2cfcf;
+  --color-text-bright: #fff;
+  --font-primary: "Nunito", sans-serif;
+  --font-size: 20px;
+  --gap-body: 14px;
+  /* ONE card box for every view of the rotating league row (next fixtures /
+     results / carousel / scorers) — identical sizes are what keep the
+     rotation from moving the layout. */
+  /* 150px, not the old 112: the kickoff line ("SØ. 13. DES. 17:00") stays on
+     one line and a club name such as "Sarpsborg FK" fits beside a score. */
+  --wc-card-w: 150px;
+  --wc-card-h: 80px;
+  /* A card merged in from a European competition (config `extraTeams`, e.g.
+     Bodø/Glimt in the Champions League) still carries more text than a league
+     one — the round and, after a two-legged tie, the aggregate share its
+     round line — so it gets a little more width. */
+  --wc-card-w-multi: 158px;
+  /* Reserved height of the rotating row: caption (4 + 14 + 4px, see
+     .wcm-row-label in styles/glass/football-panel.css) + one card. */
+  --wc-row-h: 102px;
+  /* The Toppscorere card matches the shared card height (World Cup mode only). */
+  --wc-row2-h: var(--wc-card-h);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  cursor: none;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  margin: var(--gap-body);
+  padding: 0;
+  height: calc(100vh - 2 * var(--gap-body));
+  background: #000;
+  color: var(--color-text);
+  font-family: var(--font-primary);
+  font-size: var(--font-size);
+  font-weight: 400;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  -webkit-font-smoothing: antialiased;
+}
+
+#root,
+.magic-mirror {
+  width: 100%;
+  height: 100%;
+}
+
+/* Positioned container so the absolute regions sit inside the body margin. */
+.magic-mirror {
+  position: relative;
+}
+
+/* Overnight sleep: a plain black screen with no modules mounted. */
+.mirror-asleep {
+  background: #000;
+}

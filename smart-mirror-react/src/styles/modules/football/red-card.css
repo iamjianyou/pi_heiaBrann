@@ -1,0 +1,36 @@
+/* ---- Red card on a match card ----------------------------------------
+   Same object as the live bar's card (.wcm-livebar-card), shrunk for the
+   card's team line and parked between the name and the score: it reads as
+   "this side finished a man down", which is the half of the information
+   worth having. Yellows are deliberately left out — at this size two colours
+   of pip on a 150px card is noise, and a dismissal is the one that explains
+   a scoreline. */
+.wcm-team-reds {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: 4px;
+}
+.wcm-team-red-card {
+  width: 7px;
+  height: 10px;
+  border-radius: 1.5px;
+  background: #e5342b;
+  /* The same hairline the live bar's card carries, so it stays a card and not
+     a red smudge against a dark, photo-lit background. */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.wcm-team-red-count {
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: #ffb3ae;
+}
+/* A dismissed side is dimmed when it lost; the card must not dim with it, or
+   the one thing explaining the result is the first thing to disappear. */
+.wcm-team-lost .wcm-team-reds {
+  opacity: 1;
+}

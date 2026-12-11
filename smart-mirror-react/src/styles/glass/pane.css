@@ -1,0 +1,157 @@
+/* ---- Liquid glass: one pane, for anything (components/GlassPane) ---------
+   A pane of clear glass, after the new iPhone look: big continuous corners,
+   no colour of its own, the background showing through softened, a rim that
+   catches the light at the top-left and again at the bottom-right, a sheen
+   across the top, and a soft shadow lifting the pane off whatever is behind.
+   The light falls from the top-left wherever a pane is, as from one window.
+   Anything goes on one with <GlassPane>; a module with `glass: true` in its
+   definition is on one, and the ones in lib/glassLayout.ts are without it.
+   Its knobs, set on the pane or anywhere above it (glass/layout.css sets
+   them by region):
+     --glass-blur    frosts what shows through; the one part with a cost on
+                     the Pi (the globe behind is redrawn every frame, so the
+                     frosting is too) — 0px keeps the glass, drops the frost.
+     --glass-radius  the corners.
+     --glass-pad     the room inside.
+     --glass-rim     how thick the rim is.
+     --glass-light   what the light level leaves of the glass (0.12, all but
+                     clear: no frosting, a faint rim).
+   --glass-a is how much glass there is, 1 to 0, set by what is behind
+   (lib/glass.ts), for every pane at once: full over a portrait photo, a
+   plain colour; --glass-light over the globe,
+   the webcam and the typhoon map, <body> `glass-light`; none over a
+   landscape photo, which the panes would cover, `glass-clear`. Each pane
+   fades from one to the next with the photo's own cross-fade (2s). Only the
+   glass changes — tint, rim, sheen, frosting, shadow, and what in the pane
+   is drawn with --glass-a (the forecast's hairlines, the hour pill, the
+   match cards, the rain); a pane keeps its size and place, so nothing
+   moves. */
+@property --glass-a {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+:root {
+  --glass-blur: 10px;
+  --glass-radius: 28px;
+  --glass-pad: 14px 18px 16px;
+  --glass-rim: 1.5px;
+  --glass-light: 0.12;
+  /* The fade between levels, as a transition. A pane with a transition of
+     its own has to name this one beside it, or it would lose the fade:
+     `transition: var(--glass-fade), margin 900ms ease` (Dagens vits). */
+  --glass-fade: --glass-a 2s ease-in-out;
+}
+.glass-pane {
+  --glass-a: 1;
+  transition: var(--glass-fade);
+  position: relative;
+  isolation: isolate; /* the rim and the sheen stay inside the pane */
+  box-sizing: border-box;
+  padding: var(--glass-pad);
+  border-radius: var(--glass-radius);
+  /* Clear, lit from the top-left, a whisper of dark underneath so white
+     type still reads over a bright photo. */
+  background:
+    linear-gradient(
+      155deg,
+      rgba(255, 255, 255, calc(0.2 * var(--glass-a))) 0%,
+      rgba(255, 255, 255, calc(0.07 * var(--glass-a))) 34%,
+      rgba(255, 255, 255, calc(0.03 * var(--glass-a))) 70%,
+      rgba(255, 255, 255, calc(0.07 * var(--glass-a))) 100%
+    ),
+    rgba(8, 10, 16, calc(0.18 * var(--glass-a)));
+  /* Depth that does not depend on what is behind — over the night sky there
+     is nothing to see through, and the pane has to read as glass by its own
+     light: a bright lip along the top, light gathered inside the edges, a
+     glow at the foot, and the shadow it casts. */
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, calc(0.45 * var(--glass-a))),
+    inset 0 0 14px rgba(255, 255, 255, calc(0.07 * var(--glass-a))),
+    inset 0 -12px 22px -10px rgba(255, 255, 255, calc(0.12 * var(--glass-a))),
+    0 12px 32px rgba(0, 0, 0, calc(0.32 * var(--glass-a)));
+  /* The frosting goes faster than the rest (a squared): at the light level
+     over the globe and the webcam (0.12) it is a seventh of a pixel — none —
+     and the picture behind stays sharp, the rim alone marking the pane. */
+  backdrop-filter: blur(
+      calc(var(--glass-blur) * var(--glass-a) * var(--glass-a))
+    )
+    saturate(calc(1 + 0.65 * var(--glass-a)));
+  -webkit-backdrop-filter: blur(
+      calc(var(--glass-blur) * var(--glass-a) * var(--glass-a))
+    )
+    saturate(calc(1 + 0.65 * var(--glass-a)));
+  /* A light shadow on glass; with the glass gone, the page's own heavier one
+     (0 1px 3px, 0.6) for type straight on a photo. */
+  text-shadow: 0 1px calc(3px - 1px * var(--glass-a))
+    rgba(0, 0, 0, calc(0.6 - 0.25 * var(--glass-a)));
+}
+body.glass-light .glass-pane {
+  --glass-a: var(--glass-light);
+}
+body.glass-clear .glass-pane {
+  --glass-a: 0;
+}
+/* No frost left to draw, so none is asked for. At the light level the blur
+   is a seventh of a pixel and at clear it is none at all, but a
+   backdrop-filter of any size is still a pass over everything behind the
+   pane — and behind it then is the globe or the webcam, redrawn every
+   frame. lib/glass.ts sets `glass-frost-off` once the fade to either level
+   is done, and takes it off again before the glass fades back in, so the
+   frosting is seen to go and to come as before.
+   One thing to know: a backdrop-filter also makes its element the frame
+   that `position: fixed` children are placed in, so such a child of a pane
+   could jump as the frost goes. The one there is does not: the goal
+   celebration in the football panel falls back on the panel's region (it
+   has a transform), which is the pane's own box. Place anything new in a
+   pane with `position: absolute`, which the pane always frames. */
+body.glass-frost-off .glass-pane {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+/* The rim: a ring, bright where the light strikes (top-left) and where it
+   leaves (bottom-right), faint in between. */
+.glass-pane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: var(--glass-rim);
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.22) 22%,
+    rgba(255, 255, 255, 0.07) 55%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: var(--glass-a);
+  pointer-events: none;
+}
+/* The sheen: light pooled in the top-left corner, as on a curved pane, and
+   a fainter answer to it in the opposite one. */
+.glass-pane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      120% 60% at 0% 0%,
+      rgba(255, 255, 255, 0.2),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 45% at 100% 100%,
+      rgba(255, 255, 255, 0.08),
+      transparent 65%
+    );
+  opacity: var(--glass-a);
+  pointer-events: none;
+}

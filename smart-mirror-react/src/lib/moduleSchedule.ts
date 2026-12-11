@@ -1,0 +1,58 @@
+/**
+ * When a module in the config is on the mirror: the one-off dates, the
+ * yearly window and the weekly hours in its definition (ModuleDefinition).
+ * App asks every 30 s. Pure but for "?show=", read once at start.
+ */
+import type { ModuleDefinition, YearlyWindow } from "../types";
+import { inDayWindow } from "./timeOfDay";
+
+/** "?show=halloweenmirror" (repeatable): modules brought up now whatever
+ *  their dates say, to try one out ahead of its day. It keeps the mirror
+ *  awake too, so it can be tried at any hour. */
+export const FORCE_SHOW: readonly string[] = new URLSearchParams(
+  window.location.search,
+).getAll("show");
+
+/** True if `now` is inside a window that comes round every year: `from`
+ *  (inclusive) to `until` (exclusive), "MM-DD" or "MM-DDTHH:mm" local time,
+ *  taken in `now`'s year. A window whose `until` comes before its `from`
+ *  wraps the new year (say 12-20 to 01-06). */
+function inYearlyWindow(now: Date, w: YearlyWindow): boolean {
+  const year = now.getFullYear();
+  const at = (md: string) => new Date(`${year}-${md.includes("T") ? md : `${md}T00:00`}`);
+  const from = at(w.from);
+  const until = at(w.until);
+  if (from <= until) return now >= from && now < until;
+  return now >= from || now < until;
+}
+
+/** True while the module stands down for the globe: the globe is up and
+ *  `now` is in one of its `hideWithGlobeDaily` windows. Not with "?show=",
+ *  which brings the module up whatever. */
+export function hiddenWithGlobe(
+  m: ModuleDefinition,
+  now: Date,
+  globeUp: boolean,
+): boolean {
+  if (!globeUp || FORCE_SHOW.includes(m.module)) return false;
+  return m.hideWithGlobeDaily?.some((w) => inDayWindow(now, w)) ?? false;
+}
+
+/** showFrom/showUntil window (local time, `showUntil` exclusive), minus the
+ *  hideFrom/hideUntil gap (same format, `hideUntil` exclusive), then the
+ *  yearly showYearly window and the weekly showDaily/hideDaily windows.
+ *  `disabled` is not looked at here: a disabled module is never on. */
+export function isDue(m: ModuleDefinition, now: Date): boolean {
+  if (FORCE_SHOW.includes(m.module)) return true;
+  if (m.showFrom && now < new Date(m.showFrom)) return false;
+  if (m.showUntil && now >= new Date(m.showUntil)) return false;
+  if (m.showYearly && !inYearlyWindow(now, m.showYearly)) return false;
+  if (m.hideFrom || m.hideUntil) {
+    const gapOpen = !m.hideFrom || now >= new Date(m.hideFrom);
+    const gapNotClosed = !m.hideUntil || now < new Date(m.hideUntil);
+    if (gapOpen && gapNotClosed) return false;
+  }
+  if (m.showDaily && !m.showDaily.some((w) => inDayWindow(now, w))) return false;
+  if (m.hideDaily?.some((w) => inDayWindow(now, w))) return false;
+  return true;
+}

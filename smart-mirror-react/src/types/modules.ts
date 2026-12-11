@@ -1,0 +1,110 @@
+// Each module's own config block, as in config/modules/*.ts: the clock,
+// the weather and the rain strip. The football panel's are in ./football.ts.
+
+export interface ClockConfig {
+  timeFormat?: 12 | 24;
+  displaySeconds?: boolean;
+  showPeriod?: boolean;
+  showDate?: boolean;
+  showTime?: boolean;
+  showWeek?: boolean;
+  dateFormat?: string;
+  /** Moment locale override (e.g. "zh-cn"); undefined uses global language. */
+  lang?: string;
+  /** IANA timezone (e.g. "Asia/Shanghai"); undefined uses local time. */
+  timezone?: string;
+  /** Where the clock is, on a line of its own under the date, for a mirror
+   *  showing two clocks. A space splits it like the dates: the part before
+   *  small, the rest big — "挪威 卑尔根". */
+  place?: string;
+  /** Lay the clock out as one with a lunar date or a place is, without
+   *  either: the weekday beside the time, the date on the line under it. */
+  stacked?: boolean;
+  /** Append the Chinese lunar calendar date below the Gregorian date. */
+  showLunarDate?: boolean;
+}
+
+export type WeatherViewType = "current" | "forecast" | "hourly";
+
+/** A single rotating view within a weather module (see WeatherConfig.views). */
+export interface WeatherView {
+  type: WeatherViewType;
+  /** Header shown above this view while it is on screen. */
+  header?: string;
+  /** Forecast days for type "forecast"; overrides the module default. */
+  maxNumberOfDays?: number;
+  /** Upcoming hours for type "hourly"; overrides the module default. */
+  maxNumberOfHours?: number;
+}
+
+export interface WeatherConfig {
+  /** Single-view render mode. Ignored when `views` is set. */
+  type?: WeatherViewType;
+  lat: number;
+  lon: number;
+  locationName?: string;
+  /** The weather now: a quiet line naming the place under the temperature
+   *  ("Bergen"). Default none. */
+  label?: string;
+  /** The weather now: the big word hung under the temperature while the
+   *  rain cloud on this side has rain or snow falling (雨 / 雪, or the
+   *  panel's own language's word; lib/falling.ts). Default true. */
+  fallingWord?: boolean;
+  units?: "metric" | "imperial";
+  /** Per-instance language override; undefined uses global language. */
+  lang?: string;
+  /** IANA timezone for grouping daily/hourly buckets; undefined = local. */
+  timezone?: string;
+  updateInterval?: number;
+  /** Number of forecast days for type "forecast". */
+  maxNumberOfDays?: number;
+  /** Number of upcoming hours for type "hourly" (default 24). */
+  maxNumberOfHours?: number;
+  /** The hourly table: the core of the day, picked out as one band across
+   *  its rows, as the first and last hour, both rows included — [8, 16] is
+   *  the 08:00 row to the 16:00 row. In the panel's timezone. Default none. */
+  coreHours?: [number, number];
+  /** Views to cross-fade through in one slot; overrides `type`. */
+  views?: WeatherView[];
+  /** How long each view stays on screen (ms, default 12000). */
+  rotateInterval?: number;
+  /** Fade later forecast rows toward transparent (MM² default: true). */
+  fade?: boolean;
+  /** Fraction of the list before fading begins (MagicMirror² default: 0.25). */
+  fadePoint?: number;
+  /** Colour temperatures above this (°, in display units) orange. */
+  warmTemp?: number;
+  /** Colour temperatures above this (°) red — overrides the warm threshold. */
+  hotTemp?: number;
+  /** The weather now: mark a strong wind (weatherView/wind.ts). Default
+   *  none. */
+  windWarning?: WindWarningConfig;
+}
+
+/** A wind limit, in the numbers the panel shows (its wind unit): reached
+ *  when the wind is at least `wind`, or the gusts at least `gust` where the
+ *  forecast has gusts (the Nordic area only). */
+export interface WindLimit {
+  wind: number;
+  gust?: number;
+}
+
+/** When the wind ring turns amber (`careful`) and red (`danger`), judged on
+ *  the strongest wind from now through the next two hours. */
+export interface WindWarningConfig {
+  careful?: WindLimit;
+  danger: WindLimit;
+}
+
+/** The 90-minute precipitation strip: MET's radar nowcast in the Nordics,
+ *  Open-Meteo's 15-minute precipitation elsewhere (see fetchNowcast). */
+export interface PrecipNowcastConfig {
+  lat: number;
+  lon: number;
+  /** Language for the module's own few words ("nb" | "zh-cn"); default "nb". */
+  lang?: string;
+  /** Poll cadence, ms. Default 5 min — MET's nowcast updates that often. */
+  updateInterval?: number;
+  /** Minutes to plot. Default 90; the feed reaches a little beyond that. */
+  windowMinutes?: number;
+}

@@ -1,0 +1,32 @@
+/* ---- Animations more than one module uses --------------------------------
+   A keyframe that only one module plays is in that module’s own file. */
+
+/* A panel fading in as it appears: the group tables and the bracket as they
+   take turns, the rain strip, the typhoon map. */
+@keyframes wc-panel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The red "on air" dot: NRK live, and the webcam’s label. */
+@keyframes nrk-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* The spin of the 🌀 the weather shows while a storm is near (the
+   typhoon watch turns it off in the quiet hours). */
+@keyframes typhoon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,304 @@
+/* ---- Today's preview (config `todayPreview`) ----
+   Both rows sit in .wcm-rows; on the preview's turn they fade out where they
+   are (keeping their height, so nothing below moves) and the poster cards
+   fade in over them. */
+.wcm-rows {
+  position: relative;
+}
+.wcm-rows > .wcm-rotate,
+.wcm-rows > .wcm-played-row {
+  transition: opacity 0.55s ease;
+}
+.wcm-rows-preview {
+  min-height: 220px; /* room for the cards even with one row under them */
+}
+.wcm-rows-preview > .wcm-rotate,
+.wcm-rows-preview > .wcm-played-row {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s ease,
+    visibility 0s linear 0.55s;
+}
+.wcm-rows-preview .wcm-marquee-track {
+  animation-play-state: paused;
+}
+.wcm-preview {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.55s ease,
+    visibility 0s linear 0.55s;
+}
+.wcm-preview-active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  transition:
+    opacity 0.55s ease,
+    visibility 0s;
+}
+.wcm-preview-cards {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding-bottom: 4px;
+}
+/* One poster: deep navy with a faint diamond lattice, the flags either side
+   and the names stacked in the middle. */
+.wcm-pv-card {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 560px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 112px 10px; /* the sides stand in the margins (.wcm-pv-side) */
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.035) 0 1px,
+      transparent 1px 34px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.035) 0 1px,
+      transparent 1px 34px
+    ),
+    radial-gradient(ellipse at 50% 45%, #2c3768 0%, #1b2145 55%, #10132a 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.wcm-pv-norway {
+  box-shadow:
+    inset 0 0 0 2px rgba(186, 12, 47, 0.9),
+    0 0 18px rgba(186, 12, 47, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+/* The kickoff on a blue tag in the top-left corner, the competition beside. */
+.wcm-pv-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5; /* over the home player */
+  display: flex;
+  border-bottom-right-radius: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+.wcm-pv-when {
+  padding: 6px 11px;
+  background: #2337ff;
+  color: #fff;
+}
+.wcm-pv-comp {
+  padding: 6px 10px;
+  background: rgba(12, 15, 36, 0.92);
+  color: rgba(255, 255, 255, 0.88);
+}
+/* A flag in a diamond: a square turned 45 degrees, white-edged, the picture
+   turned back upright inside it and drawn well past it, so ESPN's frame and
+   padding fall outside and the flag fills it edge to edge. */
+.wcm-pv-diamond {
+  position: relative;
+  flex: none;
+  width: 66px;
+  height: 66px;
+  margin: 0 12px; /* the turned square reaches ~14px past its box */
+  transform: rotate(45deg);
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 6px;
+  background: #0d1020;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+.wcm-pv-diamond img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 250%;
+  height: 250%;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+/* A club crest is shown whole, on a light diamond. */
+.wcm-pv-crest {
+  background: rgba(255, 255, 255, 0.92);
+}
+.wcm-pv-crest img {
+  width: 76%;
+  height: 76%;
+}
+/* One side of a poster, at the card's edge, full height: the flag on its
+   own, or the side's main player standing in front of it. */
+.wcm-pv-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wcm-pv-home {
+  left: 0;
+}
+.wcm-pv-away {
+  right: 0;
+}
+/* A side without a player: its flag on its own, a size up. */
+.wcm-pv-side .wcm-pv-diamond {
+  margin: 0;
+  width: 76px;
+  height: 76px;
+}
+/* A cut-out, as on a TV guide's poster: the player stands up from the foot
+   of the card, head and shoulders, in front of a big flag diamond set behind
+   his outer shoulder; the names sit between the two players, over them. */
+.wcm-pv-has-cutout .wcm-pv-diamond {
+  position: absolute;
+  top: 16px;
+  width: 84px;
+  height: 84px;
+}
+/* Far enough in that the turned square's tips stay on the card. */
+.wcm-pv-home.wcm-pv-has-cutout .wcm-pv-diamond {
+  left: 18px;
+}
+.wcm-pv-away.wcm-pv-has-cutout .wcm-pv-diamond {
+  right: 18px;
+}
+.wcm-pv-has-cutout .wcm-pv-player {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  height: 84%; /* the flag's top half shows above his shoulders */
+  width: auto;
+  max-width: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+}
+.wcm-pv-home.wcm-pv-has-cutout .wcm-pv-player {
+  transform: translateX(-46%);
+}
+.wcm-pv-away.wcm-pv-has-cutout .wcm-pv-player {
+  transform: translateX(-54%);
+}
+/* A soft dark band along the foot, so the player's name reads over his kit. */
+.wcm-pv-has-cutout::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  background: linear-gradient(
+    to bottom,
+    rgba(12, 15, 36, 0),
+    rgba(12, 15, 36, 0.88)
+  );
+}
+.wcm-pv-player-name {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 0, 0, 0.85);
+}
+.wcm-pv-player-goals {
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+.wcm-pv-mid {
+  position: relative;
+  z-index: 3; /* over the players' shoulders, as on the poster */
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.wcm-pv-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.6),
+    0 0 14px rgba(10, 14, 40, 0.8);
+}
+.wcm-pv-vs {
+  margin: 1px 0 2px;
+  font-size: 15px;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.8);
+}
+.wcm-pv-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+.wcm-pv-logo {
+  height: 34px;
+  width: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wcm-preview,
+  .wcm-preview-active,
+  .wcm-rows > .wcm-rotate,
+  .wcm-rows > .wcm-played-row {
+    transition: none;
+  }
+}
+.wcm-view .wcm-row-label {
+  margin-top: 2px;
+  margin-bottom: 8px;
+}
+/* Cards inside the rotating row don't animate individually — the view's own
+   fade covers the change, and stacking the two made the swap judder. */
+.wcm-rotate .wcm-card {
+  animation: none;
+}
+/* Every view is ONE line of cards, left-packed and clipped at the panel edge
+   — never wrapped onto a second line, which would make the row taller than
+   the views it rotates with. */
+.wcm-rotate .wcm-strip {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  gap: 8px;
+  padding-bottom: 0;
+}

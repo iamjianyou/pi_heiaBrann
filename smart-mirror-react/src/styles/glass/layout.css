@@ -1,0 +1,51 @@
+/* ---- Liquid glass: where the panes stand (Bergen left, Wenzhou right) -----
+   Two columns of panes down the sides — the clock, the weather now, the
+   rain strip, the forecast — each ending in a foot at the bottom of the
+   screen ("På skjermen" and the Pi box under Bergen's, Dagens vits under
+   Wenzhou's), and between them the football panel, one pane as a whole.
+   Which module is on a pane is lib/glassLayout.ts; this is their size.
+   --glass-w is every pane's width. In the columns it is given before their
+   0.8 scale: 340px is 272 on screen, the columns' old footprint, clear of
+   the football panel. The light falls from the top-left on both sides, as
+   from one window; the Wenzhou column keeps its text to the right,
+   mirroring Bergen's. */
+:is(.region.top.left, .region.top.right) {
+  --glass-w: 340px;
+}
+/* The football panel and the feet of the columns are in regions that are
+   not scaled as the columns are (×0.8), so their sizes are given as the
+   columns' come out on screen: 272px wide, 22px corners. */
+:is(.region.top.center, .region.bottom.left, .region.bottom.bar) {
+  --glass-blur: 8px;
+  --glass-radius: 22px;
+  --glass-w: 272px;
+  --glass-pad: 11px 14px 13px;
+  --glass-rim: 1.2px;
+}
+/* Every pane the column's width, close together — a column of panes rather
+   than separate cards. */
+:is(.region.top.left, .region.top.right, .region.bottom.left) .glass-pane {
+  width: var(--glass-w);
+  margin-bottom: 6px;
+}
+.region.bottom.left .module:last-child {
+  margin-bottom: 0;
+}
+/* While the photo strip runs along the foot of the screen, "På skjermen"
+   and the Pi box stand over its end: their glass all but clears
+   (--glass-strip, a quarter — no frosting to speak of, the faintest tint,
+   the rim still drawing the panes) so the photos show through. Lower
+   levels win: over the globe it stays at the light level, and a landscape
+   photo still clears it altogether. It fades with the rest of the glass. */
+.region.bottom.left {
+  --glass-strip: 0.25;
+}
+body.photo-strip-on .region.bottom.left .glass-pane {
+  --glass-a: var(--glass-strip);
+}
+body.photo-strip-on.glass-light .region.bottom.left .glass-pane {
+  --glass-a: var(--glass-light);
+}
+body.photo-strip-on.glass-clear .region.bottom.left .glass-pane {
+  --glass-a: 0;
+}

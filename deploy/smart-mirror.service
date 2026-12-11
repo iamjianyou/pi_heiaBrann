@@ -1,0 +1,33 @@
+[Unit]
+Description=Smart Mirror kiosk (Vite dev server + Electron)
+After=graphical-session.target
+# Never give up restarting a kiosk (disable systemd's start rate-limit).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/home/bhd/Documents/pi_heiaBrann/smart-mirror-react
+# nvm node/npm + the Wayland session so Electron can open a window.
+Environment=PATH=/home/bhd/.nvm/versions/node/v24.16.0/bin:/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=DISPLAY=:0
+# At login this service starts ~20s before labwc exists; Electron launched a
+# second after the compositor fails GPU init (black window). Wait for a real,
+# enabled output first (gives up after 120s so a headless Pi still boots).
+ExecStartPre=-/home/bhd/Documents/pi_heiaBrann/smart-mirror-react/scripts/wait-for-display.sh
+# Safety net: whenever the kiosk (re)starts, force the HDMI panel back ON. So if
+# an overnight wake ever fails, `mirror-on` / restart always recovers the screen.
+ExecStartPre=-/home/bhd/Documents/pi_heiaBrann/smart-mirror-react/scripts/mirror-display.sh on
+ExecStart=/home/bhd/.nvm/versions/node/v24.16.0/bin/npm run start
+# Esc quits the kiosk (clean exit) and drops you to the desktop; Restart=always
+# + RestartSec=300 brings it back automatically after 5 minutes, so a break to
+# use the Pi never leaves the mirror off by mistake. For an open-ended session
+# run `mirror-off` — an explicit stop is never auto-restarted, so the desktop
+# stays yours until `mirror-on`. Trade-off: a genuine crash also waits the same
+# 5 minutes (drop RestartSec back to 3 if fast crash recovery matters more).
+Restart=always
+RestartSec=300
+
+[Install]
+WantedBy=default.target

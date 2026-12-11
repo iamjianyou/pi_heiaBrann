@@ -1,0 +1,99 @@
+/* ---- Clock ---- */
+.clock .time {
+  font-weight: 300;
+}
+/* Seconds: small superscript at the top-right of the minutes, like MagicMirror². */
+.clock .time .seconds {
+  font-size: 0.4em;
+  vertical-align: super;
+  margin-left: 4px;
+  line-height: 1;
+}
+.clock .time .period {
+  font-size: 0.4em;
+}
+.clock .lunar-date {
+  margin-top: 2px;
+}
+/* With the lunar date (Wenzhou) or a place label the clock leads with the
+   time, the weekday beside it at the pane's other edge, and sets the lines
+   under it to the outer edge — the dates the same way, the year small and
+   quiet, the month and day big — so neither stands out past the other.
+   In the left column it would be the mirror image:
+     23:02⁰⁶        星期二          星期三        05:37⁰⁹
+     2026年 11月24日                      2026年 11月25日
+     挪威时间                             十七  丙午年 十月
+   (Sizes and colours are with the glass columns' date rule, further down:
+   it outranks anything here.) */
+.clock.clock-stacked .time {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  /* A clear gap between the weekday and the time. */
+  gap: 0.5em;
+}
+.clock.clock-stacked .date,
+.clock.clock-stacked .lunar-date,
+.clock.clock-stacked .clock-place {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.3em;
+  margin-top: 0;
+}
+.clock.clock-stacked .date {
+  margin-top: 4px;
+}
+/* In the left column the mirror image: the time at the outer (left) edge,
+   the weekday at the inner, the lines under it set to the left. */
+.region.left .clock.clock-stacked .time {
+  flex-direction: row-reverse;
+}
+.region.left .clock.clock-stacked :is(.date, .lunar-date, .clock-place) {
+  justify-content: flex-start;
+}
+/* Each on one line, whatever the room: a weekday broken over two lines
+   ("星期" / "三") reads as a fault. */
+.clock.clock-stacked .time > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* The weekday beside the time, sitting on the digits' baseline. */
+.clock .time-weekday {
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1;
+  color: #fff;
+}
+/* 星期 small and grey, the day (四) big: the size and grey of the dates'
+   year (glass/columns.css), and the day well over the weekday's 26px. */
+.clock .time-weekday-prefix {
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.62);
+  margin-right: 0.1em;
+}
+.clock .time-weekday-day {
+  font-size: 44px;
+}
+/* With a lunar date (Wenzhou) the lunar day stands big at the weekday's edge
+   of the pane, under the weekday, as tall as the two date lines beside it:
+     星期四      22:31¹³
+     十八   2026年 11月26日
+            丙午年 十月
+   In the left column it would be the mirror image, at the right edge. */
+.clock .clock-dates {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+}
+.region.left .clock .clock-dates {
+  flex-direction: row-reverse;
+}
+.clock .clock-lunar-day {
+  font-size: 52px;
+  line-height: 1;
+  -webkit-text-stroke: 0.8px currentColor;
+  color: #fff;
+  white-space: nowrap;
+}

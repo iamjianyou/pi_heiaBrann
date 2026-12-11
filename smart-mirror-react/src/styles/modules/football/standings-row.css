@@ -1,0 +1,124 @@
+/* ---- Eliteserien standings as a ROW (alternates with "Nylig spilt") ---- */
+/* Narrow stacked cards so more of the table fits on one line. */
+.wcm-standings {
+  gap: 6px;
+}
+.wcm-standings .wcm-club {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 105px;
+  height: var(--wc-card-h);
+  padding: 5px 5px 4px;
+  border-radius: 8px;
+  background: rgba(6, 10, 18, 0.42);
+  overflow: hidden;
+}
+/* The rank, watermarked. Big enough to read at mirror distance, faint enough
+   that the crest stays the thing you see first — and bled off the card's left
+   edge so it reads as a mark on the card rather than a third column of
+   content. */
+.wcm-club-rank {
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 0;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2px;
+  color: #fff;
+  opacity: 0.19;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+/* The medal places keep the colours a table's top three always carry — at
+   this opacity the tint is what separates them, so it runs a little stronger. */
+.wcm-club-rank-gold {
+  color: #f0cf3e;
+  opacity: 0.4;
+}
+.wcm-club-rank-silver {
+  color: #dfe6ef;
+  opacity: 0.36;
+}
+.wcm-club-rank-bronze {
+  color: #d8925a;
+  opacity: 0.38;
+}
+/* Crest over name — the crest fills most of the card so it reads from across
+   the room; the name is a caption under it, not a width driver beside it. */
+.wcm-club-id {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  padding-left: 28px;
+  padding-right: 4px;
+  box-sizing: border-box;
+}
+.wcm-club-badge {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+.wcm-club-name {
+  max-width: 100%;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-text-bright);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+/* Points as a small corner mark — readable without owning a column, so the
+   card can stay narrow and the crest can stay large. */
+.wcm-club-pts {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  z-index: 1;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+.wcm-club-unit {
+  margin-left: 1px;
+  font-size: 6px;
+  font-weight: 600;
+  opacity: 0.65;
+}
+/* The followed club, pinned to the front of the row. */
+.wcm-standings .wcm-club-pinned {
+  background: rgba(6, 10, 18, 0.42);
+  box-shadow: none;
+}
+/* Six cards on one still line, sharing the half so none of them clip off. */
+.wcm-standings-still {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  width: 100%;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.wcm-standings-still .wcm-club {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}

@@ -1,0 +1,43 @@
+import type { AppConfig } from "../types";
+import eliteserien from "./modules/eliteserien";
+import norwayClock from "./modules/norwayClock";
+import norwayWeatherNow from "./modules/norwayWeatherNow";
+import norwayRainNowcast from "./modules/norwayRainNowcast";
+import norwayWeatherForecast from "./modules/norwayWeatherForecast";
+import { LOW_ACTIVITY, SLEEP } from "./switches";
+
+// The Heia Brann mirror: the football panel in the middle and Bergen's
+// clock and weather down the left, nothing else. It is a trimmed copy of
+// ../pi_nordboveien, so a module from there comes back by copying its
+// component, its config file and its stylesheet, then listing it below and in
+// MODULES (components/Module.tsx).
+//
+// The day-to-day switches (the night sleep, the low-activity hours) are in
+// ./switches.ts. Each module's own settings live in its file under ./modules.
+// Within a region the modules stack in the order of the list below.
+const config: AppConfig = {
+  // ===== Global settings (overview) =====
+  language: "nb",
+  locale: "nb-NO",
+  timeFormat: 24,
+  units: "metric",
+  logLevel: ["INFO", "LOG", "WARN", "ERROR"],
+
+  // ===== When the mirror is asleep, and when it idles: ./switches.ts =====
+  settings: {
+    sleep: SLEEP,
+    lowActivity: LOW_ACTIVITY,
+  },
+
+  modules: [
+    // ===== Football (top centre) =====
+    eliteserien,
+    // ===== LEFT: Bergen clock and weather =====
+    norwayClock,
+    norwayWeatherNow,
+    norwayRainNowcast,
+    norwayWeatherForecast,
+  ],
+};
+
+export default config;

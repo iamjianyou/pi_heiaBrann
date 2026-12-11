@@ -1,0 +1,22 @@
+/* ---- Module headers ---- */
+header {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--color-text-dimmed);
+  padding-bottom: 5px;
+  color: var(--color-text-bright);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.module {
+  margin-bottom: 30px;
+}
+/* A module whose component renders nothing would otherwise leave its header
+   behind as an orphan caption: the wrapper and <header> are committed before
+   the component decides it has nothing to show (see components/Module.tsx,
+   which can only detect an unknown module name, not an empty render). */
+.module:has(> .module-content:empty) {
+  display: none;
+}

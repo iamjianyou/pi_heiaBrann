@@ -1,0 +1,199 @@
+/* ---- Goal celebration overlay ---- */
+.wcm-goal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Faint gold wash over the screen during the celebration — very transparent,
+   so it just warms the scene. */
+.wcm-goal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 200, 60, 0.16) 0%,
+    rgba(255, 200, 60, 0.06) 45%,
+    rgba(255, 200, 60, 0) 75%
+  );
+  opacity: 0;
+  will-change: opacity;
+  animation: wcm-goal-glow 10s ease-in-out forwards;
+}
+@keyframes wcm-goal-glow {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.wcm-goal-text {
+  --gx: 0px;
+  --gy: 0px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-text-bright);
+  text-shadow:
+    0 6px 40px rgba(0, 0, 0, 0.85),
+    0 0 60px rgba(0, 0, 0, 0.6);
+  will-change: transform, opacity;
+  animation: wcm-goal-pop 10s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.wcm-goal-mal {
+  font-size: 20vw;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+}
+/* Fill the glyphs with the scoring team's flag (background-clip: text). */
+.wcm-goal-mal.wcm-goal-flag {
+  background-size: cover;
+  background-position: center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  /* brighten the flag colours so the letters read light on the dark mirror,
+     plus a soft shadow for separation (lighter than before). */
+  filter: brightness(1.5) saturate(1.05)
+    drop-shadow(0 3px 12px rgba(0, 0, 0, 0.65));
+}
+.wcm-goal-for {
+  font-size: 7vw;
+  font-weight: 700;
+}
+/* The scorer and minute under the team, when the feed has named them. */
+.wcm-goal-scorer {
+  margin-top: 0.3em;
+  font-size: 3.2vw;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.85);
+}
+@keyframes wcm-goal-pop {
+  /* grow out of the card (~0.6s) */
+  0% {
+    transform: translate(var(--gx), var(--gy)) scale(0.06);
+    opacity: 0;
+  }
+  6% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  /* a few quick flashes right after it appears (~0.6s–1.8s) */
+  9% {
+    opacity: 0.35;
+  }
+  12% {
+    opacity: 1;
+  }
+  15% {
+    opacity: 0.35;
+  }
+  18% {
+    opacity: 1;
+  }
+  /* hold, then fade out */
+  90% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0) scale(1.04);
+    opacity: 0;
+  }
+}
+
+.wcm-stage {
+  margin: 3px 0 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.wcm-team {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.wcm-flag {
+  width: 20px;
+  height: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+/* Club crests are square with transparency — render them contained (no crop
+   or squish), unlike the rectangular country flags. */
+.wcm-flag.wcm-flag-crest {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 0;
+}
+.wcm-strip .wcm-flag.wcm-flag-crest {
+  width: 27px;
+  height: 27px;
+}
+.wcm-strip-played .wcm-flag.wcm-flag-crest,
+.wcm-marquee .wcm-flag.wcm-flag-crest {
+  width: 24px;
+  height: 24px;
+}
+.wcm-team-name {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+.wcm-score {
+  font-weight: 700;
+  min-width: 12px;
+  text-align: right;
+}
+/* Score chip: a small rounded pill so the result stands out from the team
+   name. */
+.wcm-score:not(:empty) {
+  min-width: 15px;
+  padding: 0 4px;
+  border-radius: 4px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.14);
+  font-variant-numeric: tabular-nums;
+}
+/* Finished result: winner bold with a gold score chip; loser recedes. */
+.wcm-team-won {
+  font-weight: 800;
+}
+.wcm-team-won .wcm-score:not(:empty) {
+  background: rgba(216, 188, 46, 0.32);
+  color: #ffcf3a;
+}
+.wcm-team-lost {
+  opacity: 0.5;
+}
+/* Penalty-shootout tally after the score on a knockout draw, e.g. "1 (4)". */
+.wcm-pens {
+  font-size: 0.78em;
+  font-weight: 600;
+  opacity: 0.8;
+}

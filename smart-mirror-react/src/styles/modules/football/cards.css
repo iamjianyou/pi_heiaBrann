@@ -1,0 +1,372 @@
+/* ---- The one card box, shared by every view of the rotating row ---- */
+.wcm-strip .wcm-card,
+.wcm-marquee .wcm-card {
+  width: var(--wc-card-w);
+  min-width: var(--wc-card-w);
+  height: var(--wc-card-h);
+  overflow: hidden;
+  padding: 4px 8px;
+  transform: none;
+  /* Content centred vertically, so cards with and without a badge look alike. */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.wcm-strip .wcm-top,
+.wcm-strip .wcm-stage,
+.wcm-marquee .wcm-top,
+.wcm-marquee .wcm-stage {
+  font-size: 11px;
+  line-height: 15px;
+}
+/* The kickoff line is one line, never two: wrapped, its second half was cut
+   off by the card's fixed height. The card is wide enough for it
+   (--wc-card-w in styles/base.css); anything longer ellipsises. */
+.wcm-strip .wcm-top > span:last-child,
+.wcm-marquee .wcm-top > span:last-child {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A league card has no round line; empty, it still took its margins. */
+.wcm-strip .wcm-stage:empty,
+.wcm-marquee .wcm-stage:empty {
+  display: none;
+}
+/* A card merged in from another competition (config `extraTeams`) carries a
+   longer round line than a league one — "3. */
+.wcm-strip .wcm-multi,
+.wcm-marquee .wcm-multi {
+  width: var(--wc-card-w-multi);
+  min-width: var(--wc-card-w-multi);
+}
+/* Still capped: an unusually long round line ellipsises at the card's inner
+   width (the 8px side padding on each edge) rather than stretching it
+   further. */
+.wcm-strip .wcm-multi .wcm-stage,
+.wcm-marquee .wcm-multi .wcm-stage {
+  max-width: calc(var(--wc-card-w-multi) - 20px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* …and the extra LINE is paid for out of the content, not out of the height. */
+.wcm-strip .wcm-multi,
+.wcm-marquee .wcm-multi {
+  padding: 3px 8px;
+}
+.wcm-strip .wcm-multi .wcm-top,
+.wcm-marquee .wcm-multi .wcm-top {
+  font-size: 10px;
+  line-height: 12px;
+}
+.wcm-strip .wcm-multi .wcm-stage,
+.wcm-marquee .wcm-multi .wcm-stage {
+  font-size: 10px;
+  line-height: 11px;
+  margin: 1px 0;
+}
+.wcm-strip .wcm-multi .wcm-team,
+.wcm-marquee .wcm-multi .wcm-team {
+  font-size: 12px;
+  line-height: 18px;
+  gap: 5px;
+}
+/* The crest sets each club line's real height (it is taller than the text),
+   so this is the one number that actually buys the round line its room. */
+.wcm-strip .wcm-multi .wcm-flag.wcm-flag-crest,
+.wcm-marquee .wcm-multi .wcm-flag.wcm-flag-crest {
+  width: 18px;
+  height: 18px;
+}
+.wcm-strip .wcm-multi .wcm-avspark,
+.wcm-marquee .wcm-multi .wcm-avspark {
+  margin-bottom: 2px;
+  padding: 0 5px;
+  font-size: 7px;
+  line-height: 9px;
+}
+/* The watermark comes down with the type it sits behind — held to the same
+   share of the card, so the badge still reads as a stamp across it rather
+   than as a crest that has outgrown the names in front of it. */
+.wcm-strip .wcm-multi .wcm-comp-mark,
+.wcm-marquee .wcm-multi .wcm-comp-mark {
+  width: 52px;
+  height: 52px;
+}
+/* The competition a merged card belongs to, printed across the card as a
+   watermark: ESPN's league badge, the "500-dark" mark drawn in white, held
+   behind the text. */
+.wcm-comp-mark {
+  position: absolute;
+  /* Inside the card, not bled off it: at -4px the starball's outer ring was
+     being clipped by the card edge and read as a broken shape rather than a
+     mark. */
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 0;
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  opacity: 0.42;
+  /* Stamped in relief rather than laid flat, which is what makes it read on
+     a card that is otherwise identical to its neighbours — and on a
+     translucent card over a moving photo, where a flat mark simply dissolves
+     into whatever is behind it. */
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.72))
+    drop-shadow(0 6px 9px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.3));
+  pointer-events: none;
+}
+/* Fallback when the badge image doesn't load: the short tag from config, in
+   the same faint ink and the same corner, so the card still names its
+   competition. */
+.wcm-comp-tag {
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  z-index: 0;
+  color: #fff;
+  opacity: 0.35;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+/* Card text sits above both the watermark and the wash. */
+.wcm-card.wcm-multi .wcm-card-body {
+  position: relative;
+  z-index: 1;
+}
+.wcm-strip .wcm-team,
+.wcm-marquee .wcm-team {
+  font-size: 13px;
+  line-height: 1.35;
+  gap: 5px;
+}
+.wcm-strip .wcm-flag,
+.wcm-marquee .wcm-flag {
+  width: 15px;
+  height: 10px;
+}
+.wcm-strip .wcm-flag.wcm-flag-crest {
+  width: 24px;
+  height: 24px;
+}
+/* A club name takes whatever the card leaves it beside the crest and the
+   score, so the card's width is the only cap. */
+.wcm-strip .wcm-team-name,
+.wcm-marquee .wcm-team-name {
+  max-width: none;
+}
+/* A fixture has no score yet: the empty chip and its gap were 17px taken
+   from the name. */
+.wcm-strip .wcm-upcoming .wcm-score:empty,
+.wcm-marquee .wcm-upcoming .wcm-score:empty {
+  display: none;
+}
+/* A held result with its scorers under each side (PlayedCard in
+   modules/WorldCupMatches.tsx) has two lines more than any other card in
+   the same 80px, and centred, the overflow was cut off at both ends: the
+   date at the top and the last scorer at the bottom. Here the lines are
+   tighter and the crest smaller, so all of it fits. */
+.wcm-card:has(.wcm-card-goals) {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.wcm-card:has(.wcm-card-goals) .wcm-top {
+  font-size: 10px;
+  line-height: 12px;
+}
+.wcm-card:has(.wcm-card-goals) .wcm-stage {
+  margin: 0;
+  font-size: 10px;
+  line-height: 11px;
+}
+.wcm-card:has(.wcm-card-goals) .wcm-team {
+  font-size: 12px;
+  line-height: 17px;
+}
+.wcm-card:has(.wcm-card-goals) .wcm-flag.wcm-flag-crest {
+  width: 17px;
+  height: 17px;
+}
+/* The scorers stay indented under the name: the 17px crest and its 5px gap. */
+.wcm-card:has(.wcm-card-goals) .wcm-card-goals.wcm-card-goals-crest {
+  padding-left: 22px;
+  margin: 0;
+  line-height: 12px;
+}
+
+/* The results view ("Nylig spilt") is a static strip: left-packed, newest
+   first, clipped at the panel edge instead of wrapping to a second line. */
+.wcm-strip-played {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+  gap: 8px;
+  padding-bottom: 0;
+}
+
+/* The carousel view: a right-to-left scroll of all upcoming matches. */
+.wcm-marquee {
+  margin-top: 4px;
+  overflow: hidden;
+  /* Cards fade in at the right and out at the left instead of being cut
+     off mid-card: a half card beside a whole one read as a broken one. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 36px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 36px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+}
+/* White left-edge bar, matching the amber (results) / accent
+   (kicks-off-soon) bars — these upcoming matches have no state colour, so the
+   marker is neutral. */
+.wcm-marquee-all .wcm-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.wcm-strip .wcm-stage,
+.wcm-marquee .wcm-stage {
+  margin: 2px 0 3px;
+}
+
+/* "Kommende kamper" carousel only: Norway cards get no special treatment —
+   they render as a plain block card identical to every other card. */
+.wcm-marquee-all .wcm-norway {
+  display: block;
+}
+.wcm-marquee-all .wcm-norway.wcm-upcoming {
+  border: none;
+  border-radius: 8px;
+  background: rgba(6, 10, 18, 0.42);
+}
+.wcm-marquee-all .wcm-haaland,
+.wcm-marquee-all .wcm-viking {
+  display: none;
+}
+
+/* Row 2 — one line split in two: results on the LEFT, standings on the
+   RIGHT, both visible at once (no rotation between them). */
+/* "Nylig spilt" scrolls every result, and the lane's scroll the cards after
+   its still ones: each marquee takes whatever width is left. The scrolling
+   copies deliberately sit OUTSIDE `.wcm-strip-played`, so the staggered
+   card-entry animation does not replay on them every poll. */
+.wcm-marquee-played,
+.wcm-marquee-lane {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+/* Those two scrolls carry the same 80px cards as the still strips beside them,
+   so they need the still strips' Norway rules too — without them a Norway
+   card in the scroll drew the Haaland cutout ABOVE the teams (the card is a
+   column), pushing both team lines out the bottom, and put the Viking hat on
+   top of the competition badge. See `.wcm-strip .wcm-haaland` and
+   `.wcm-strip .wcm-multi .wcm-viking` for the same reasoning. */
+.wcm-marquee-played .wcm-haaland,
+.wcm-marquee-lane .wcm-haaland,
+.wcm-marquee-played .wcm-multi .wcm-viking,
+.wcm-marquee-lane .wcm-multi .wcm-viking {
+  display: none;
+}
+/* ...and "Nylig spilt"'s block layout for Norway, as `.wcm-strip-played`. */
+.wcm-marquee-played .wcm-norway {
+  display: block;
+}
+
+.wcm-played-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 4px;
+}
+.wcm-played-half,
+.wcm-standings-half {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Row 1 is two strips side by side on one line: the followed club held still
+   on the left, and the rest of the week left-to-right in whatever width is
+   left. */
+.wcm-next-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow: hidden;
+}
+/* The still half: one line, natural width, never shrinking — these are the
+   cards that must stay readable. */
+.wcm-next-pinned {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-bottom: 0;
+}
+.wcm-next-row .wcm-marquee-next,
+.wcm-next-rest {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* The rest of "Neste kamper denne uken": a still strip, soonest first,
+   clipped at the panel edge — same box as the pinned card, no carousel. */
+.wcm-next-rest {
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  overflow: hidden;
+  gap: 8px;
+  padding-bottom: 0;
+}
+/* Standings half still uses the marquee track. */
+.wcm-marquee-next {
+  margin-top: 0;
+}
+.wcm-marquee-next .wcm-viking {
+  width: 30px;
+}
+.wcm-marquee-track {
+  display: flex;
+  align-items: center; /* keep compact cards their own height next to bigger Norway cards */
+  gap: 8px;
+  width: max-content;
+  animation: wcm-scroll linear infinite;
+}
+@keyframes wcm-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Both carousels hold still for a viewer who asked for less motion — the
+   cards past the right edge are then simply the ones that don't fit, as
+   before. */
+@media (prefers-reduced-motion: reduce) {
+  .wcm-marquee-track {
+    animation: none;
+  }
+}

@@ -1,0 +1,386 @@
+/* ---- Weather ---- */
+/* Warm/hot temperature highlight (Norway only, via warmTemp/hotTemp config). */
+.weather .temp-warm {
+  color: #ffa53d !important;
+}
+.weather .temp-hot {
+  color: #ff5d5d !important;
+}
+/* Below zero, felt (feelsClass in modules/weatherView/format.ts): ice blue,
+   and a deeper blue past −5°, on the feels-like figure, so the colour says
+   "minus" before the figure is read. */
+.weather .temp-frost {
+  color: #8fd4ff;
+}
+.weather .temp-bitter {
+  color: #5aa9ff;
+}
+.weather.current .current-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.weather .weather-icon {
+  font-size: 50px;
+}
+/* The sky and the typhoon sit level with the big feels-like figure rather
+   than with the whole row, whose foot is the line of the figures' names:
+   the margin lifts them clear of the place name there. */
+.weather.current .current-main > .weather-icon,
+.weather.current .current-main > .current-typhoon-icon {
+  margin-bottom: 22px;
+}
+/* Appears beside the live conditions icon only while TyphoonWatch reports a
+   nearby JMA storm. */
+.weather .current-typhoon-icon {
+  display: inline-block;
+  font-size: 58px;
+  line-height: 1;
+  animation: typhoon-spin 3.5s linear infinite;
+}
+/* Room between the lines, and inside a line that wraps: with a long wind
+   direction or place name these used to close right up. */
+.weather.current .current-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.weather .label-icon {
+  margin-right: 2px;
+}
+/* Wind: the speed sits inside a ring with a marker outside it pointing
+   downwind, so the direction is read from the symbol and the words only name
+   it. */
+.wind-symbol {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  margin-right: 5px;
+  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+}
+.wind-symbol-value {
+  font-size: 14px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Full-size overlay so the rotation turns about the ring's centre; the
+   triangle itself is drawn just beyond the top edge and carried round by that
+   rotation. */
+.wind-symbol-arrow {
+  position: absolute;
+  inset: 0;
+}
+.wind-symbol-arrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -7px;
+  margin-left: -4px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 6px solid rgba(255, 255, 255, 0.85);
+}
+/* A strong wind (weatherView/wind.ts, limits in the panel's config): the
+   ring fills amber for careful and red for danger, the gusts on the wind
+   line take the same colour. Flat colour, nothing moving and no blur: it is
+   drawn once and costs the Pi nothing. */
+.wind-symbol.wind-careful {
+  border-color: #ffc45a;
+  background: rgba(255, 178, 50, 0.28);
+  color: #ffe6b0;
+}
+.wind-symbol.wind-danger {
+  border-color: #ff8679;
+  background: rgba(228, 62, 52, 0.42);
+  color: #fff;
+}
+.wind-symbol.wind-careful .wind-symbol-arrow::before {
+  border-bottom-color: #ffc45a;
+}
+.wind-symbol.wind-danger .wind-symbol-arrow::before {
+  border-bottom-color: #ff8679;
+}
+.wind-gust {
+  font-weight: 600;
+}
+.wind-gust.wind-careful {
+  color: #ffd98a;
+}
+.wind-gust.wind-danger {
+  color: #ffb0a6;
+}
+
+.weather.forecast {
+  margin-top: 6px;
+  border-spacing: 4px 1px;
+  border-collapse: separate;
+}
+.weather.forecast td {
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.weather.forecast .forecast-icon,
+.weather.hourly .forecast-icon {
+  text-align: center;
+  font-size: 20px;
+}
+
+.weather.hourly {
+  margin-top: 6px;
+  /* No space between the cells of a row, so a rain band runs across it
+     unbroken; the same 8px between columns comes from the padding instead. */
+  border-spacing: 0 1px;
+  border-collapse: separate;
+}
+.weather.hourly td {
+  padding: 0 4px;
+  white-space: nowrap;
+}
+.weather.hourly .precip {
+  font-size: 0.85em;
+}
+.weather.hourly .precip .label-icon {
+  margin-right: 1px;
+}
+
+/* ---- Rain in the hourly table ----
+   Told by the figures and icons, never by fills: an hour of rain has its
+   weather icon tinted toward the nowcast chart's blue (deeper the wetter,
+   set inline) and a small umbrella right after the hour — at full strength
+   where it pours. The chance itself stays white. Its column and the hour's
+   are held to their own width (a table cell's width: 1% is the narrowest it
+   can be), so when the table spreads across the pane the spare room goes to
+   the columns after them and the umbrella stays by the hour. */
+.weather.hourly .rain-mark {
+  width: 1.2em;
+  font-size: 0.8em;
+  text-align: center;
+}
+.weather.hourly .hour {
+  width: 1%;
+}
+.weather.hourly .rain-mark .wi-umbrella {
+  color: #8cc4ff;
+  opacity: 0.6;
+}
+.weather.hourly .rain-mark .wi-umbrella.heavy {
+  color: #a9d4ff;
+  opacity: 1;
+}
+/* The line under the header: when it rains next. Blue when it does, dim when
+   the day is dry. */
+.rain-summary {
+  margin: 4px 0 2px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #8cc4ff;
+  white-space: nowrap;
+}
+.rain-summary.dry {
+  color: var(--color-text-dimmed);
+}
+/* Snow: the line and the marks go from rain blue to snow white. */
+.rain-summary.snow {
+  color: #e4f1ff;
+}
+.weather.hourly .rain-mark .wi-snowflake-cold,
+.weather.forecast .rain-mark .wi-snowflake-cold {
+  color: #e4f1ff;
+  opacity: 0.7;
+}
+.weather.hourly .rain-mark .wi-snowflake-cold.heavy,
+.weather.forecast .rain-mark .wi-snowflake-cold.heavy {
+  opacity: 1;
+}
+.rain-summary-icon {
+  margin-right: 6px;
+}
+/* At the inner edge under its heading, as the glass columns set the
+   headings (styles/glass/columns.css): at the right in Bergen, at the left
+   in Wenzhou. */
+.region.left .rain-summary {
+  text-align: right;
+}
+.region.right .rain-summary {
+  text-align: left;
+}
+
+/* Rotating weather: two views overlap and crossfade so the slot is never
+   blank. */
+.weather-rotator.crossfade {
+  position: relative;
+  /* As tall as the view coming in (measured by Weather.tsx). */
+  height: var(--weather-layer-h, auto);
+}
+.weather-rotator.crossfade .weather-layer.outgoing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Duration comes from --weather-fade-speed, set in Weather.tsx (FADE_SPEED). */
+  animation: weather-fade-out var(--weather-fade-speed, 1.5s) ease-in-out
+    forwards;
+  pointer-events: none;
+}
+.weather-rotator.crossfade .weather-layer.incoming {
+  animation: weather-fade-in var(--weather-fade-speed, 1.5s) ease-in-out;
+}
+@keyframes weather-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes weather-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Right column (China) aligns to the right; left column (Norway) to the left. */
+.region.right .current-main {
+  justify-content: flex-end;
+}
+/* Except the weather now at the top of each column, which spreads across
+   the pane, the two columns mirroring each other: the sky at the outer
+   edge, the temperature at the inner.
+     Bergen     ☾           -1°  -6°
+     Wenzhou    9°  12°           ☁
+   In Bergen the air's figure comes first and the feels-like one after it,
+   so the row reads "it is -1°, but it feels like -6°". In Wenzhou the big
+   体感 figure comes first, at the pane's inner edge, and 气温 after it. */
+.region.top.left .current-main .current-temps {
+  margin-left: auto;
+}
+.region.top.right .current-main .current-temps {
+  order: -1;
+  margin-right: auto;
+}
+/* The two figures and their names, as a grid of two rows so that the
+   figures share a baseline and so do the names, though the figures differ
+   in size. The figure and name spans become the grid's cells (each
+   .current-temp is display: contents but still passes its colour down),
+   filling it a column at a time. Every size in it is multiplied by
+   --temps-fit, which modules/weatherView/Current.tsx lowers below 1 when
+   the figures would not fit the row. */
+.weather.current .current-temps {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  align-items: baseline;
+  justify-items: center;
+  column-gap: calc(18px * var(--temps-fit, 1));
+}
+.weather.current .current-temp {
+  display: contents;
+}
+/* Wenzhou's order: the feels-like column first, though the markup (and
+   Bergen) has the air's first. */
+.region.top.right .weather.current .current-feels > * {
+  grid-column: 1;
+}
+.region.top.right .weather.current .current-air > * {
+  grid-column: 2;
+}
+.region.top.right .weather.current .current-figure {
+  grid-row: 1;
+}
+.region.top.right .weather.current .current-temp-label {
+  grid-row: 2;
+}
+.weather.current .current-figure {
+  line-height: 1;
+  white-space: nowrap;
+}
+/* The feels-like figure is the big one: bigger than the old single figure
+   (.large, 60px), as it is the one that decides the clothes. */
+.weather.current .current-feels .current-figure {
+  font-size: calc(78px * var(--temps-fit, 1));
+  letter-spacing: -2px;
+}
+/* The air's figure, smaller and dimmer, there to compare against. */
+.weather.current .current-air .current-figure {
+  font-size: calc(40px * var(--temps-fit, 1));
+  opacity: 0.6;
+}
+/* The names shrink with the figures, but no smaller than can be read. */
+.weather.current .current-temp-label {
+  font-size: max(13px, calc(17px * var(--temps-fit, 1)));
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+.weather.current .current-air .current-temp-label {
+  opacity: 0.5;
+}
+/* While it rains or snows, the big 雨 / 雪 hangs under the figures and
+   takes no room, so nothing in the pane moves for it: from their left edge
+   in Wenzhou, from their right in Bergen, where the figures are at the
+   right. The lines under them keep to the pane's outer edge. */
+.weather.current .current-hang {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+.region.left .weather.current .current-hang {
+  left: auto;
+  right: 0;
+}
+/* The place, quietly, at the foot of the row on its outer edge, on the line
+   of the figures' names (`label` in the weather config: "Bergen"). Out of the flow, so the sky and the wind keep their place. */
+.weather.current .current-label {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  font-family: "Noto Sans SC", var(--font-primary);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.5);
+}
+.region.right .weather.current .current-label {
+  left: auto;
+  right: 0;
+}
+/* Big and plain, to read across the room. It fits in the room
+   the meta lines leave under the figure. Static: no animation, the cloud
+   beside it already moves. */
+.weather.current .current-falling {
+  font-family: "Noto Sans SC", var(--font-primary);
+  font-size: 54px;
+  line-height: 1;
+  font-weight: 400;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.region.right .weather.forecast,
+.region.right .weather.hourly {
+  margin-left: auto;
+}
+.region.left .current-main {
+  justify-content: flex-start;
+}
+.region.left .weather.forecast,
+.region.left .weather.hourly {
+  margin-right: auto;
+}

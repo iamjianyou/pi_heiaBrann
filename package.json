@@ -1,0 +1,12 @@
+{
+  "name": "pi-heiabrann",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wrapper for the smart-mirror-react app. The mirror itself lives in smart-mirror-react/.",
+  "scripts": {
+    "start": "npm --prefix smart-mirror-react run start",
+    "dev": "npm --prefix smart-mirror-react run dev",
+    "build": "npm --prefix smart-mirror-react run build",
+    "postinstall": "npm --prefix smart-mirror-react install"
+  }
+}

@@ -1,0 +1,436 @@
+/* ---- Rain on the glass (components/GlassDrops) ---------------------------
+   While rain or drizzle falls on a side, that column's panes become living
+   wet windows: a transparent layer of fine settled droplets (.gd-field,
+   drawn by lib/wetGlass.ts), live drops splashing in with ripple rings and
+   flying radial micro-droplets (.gd-bead / .gd-speck), and meandering
+   stick-slip rivulets winding down the glass (.gd-runner) with curved wet
+   trails (.gd-trail-svg) and residual droplets.
+   The layer sits in the pane's own stacking context at -1: over the tint
+   and background, under the text, so readability stays crisp. Unlike the
+   glass border itself, the water drops stay visible even when a full-screen
+   photo clears the glass (--glass-a: 0), while the subtle pane mist fades
+   with --glass-a so no rectangular tint box appears over the photo. */
+.glass-drops {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* Soft condensation mist inside the glass pane only — fades out with
+   --glass-a so full-screen photos show pure transparent drops with no
+   rectangular edge. */
+.glass-drops.gd-drizzle::before,
+.glass-drops.gd-rain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--glass-a, 1);
+  transition: opacity 2s ease-in-out;
+}
+.glass-drops.gd-drizzle::before {
+  background: rgba(222, 232, 242, 0.055);
+}
+.glass-drops.gd-rain::before {
+  background: rgba(222, 232, 242, 0.025);
+}
+/* Fine settled condensation droplets (lib/wetGlass.ts): transparent canvas
+   picture sized to the pane when drawn, kept slightly softer than the live
+   drops so active splashes and flowing streams read clearly over it. */
+.gd-field {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: gd-field-in var(--gd-in, 16s) ease-in-out both;
+}
+.gd-field.gd-field-swap {
+  animation: gd-field-out 10s ease-in-out forwards;
+}
+.gd-field.gd-field-dry {
+  animation: gd-field-out 28s ease-in forwards;
+}
+@keyframes gd-field-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.78;
+  }
+}
+@keyframes gd-field-out {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A bead or flowing drop head: dark at the top (ground upside down), bright
+   sky light pooled at the foot, a crisp top-left glint, and a soft shadow
+   beneath it on the glass. */
+.gd-bead,
+.gd-head {
+  position: absolute;
+  background:
+    radial-gradient(
+      ellipse 30% 24% at 34% 26%,
+      rgba(255, 255, 255, 0.96),
+      rgba(255, 255, 255, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 78% 52% at 52% 88%,
+      rgba(255, 255, 255, 0.48),
+      rgba(255, 255, 255, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 100% 100% at 50% 30%,
+      rgba(6, 10, 18, 0.34),
+      rgba(6, 10, 18, 0.1) 62%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+  box-shadow:
+    inset 0 0.8px 1.2px rgba(0, 0, 0, 0.5),
+    inset 0 -0.8px 1.2px rgba(255, 255, 255, 0.65),
+    0 1.5px 2.5px rgba(0, 0, 0, 0.36);
+}
+/* Full raindrop impact: flattens on hit, wobbles into a bead, then dries. */
+.gd-bead {
+  animation:
+    gd-hit 480ms cubic-bezier(0.18, 0.88, 0.32, 1.18) var(--gd-delay, 0ms) both,
+    gd-dry 4.5s ease-in var(--gd-life, 18s) forwards;
+}
+/* Brief watery glint as a raindrop impacts the glass. */
+.gd-bead::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.18) 45%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  opacity: 0;
+  animation: gd-flash 200ms ease-out var(--gd-delay, 0ms) both;
+}
+/* Expanding splash ripple ring thrown out by the hit. */
+.gd-bead::after {
+  content: "";
+  position: absolute;
+  inset: -48%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  opacity: 0;
+  animation: gd-ring 560ms cubic-bezier(0.15, 0.7, 0.3, 1) var(--gd-delay, 0ms)
+    both;
+}
+/* Gentle drizzle splash: softer squash and a finer translucent ripple ring,
+   so drizzle reads as live fine water hitting the glass rather than static. */
+.gd-bead.gd-soft {
+  animation:
+    gd-hit-soft 380ms cubic-bezier(0.2, 0.85, 0.3, 1.12) var(--gd-delay, 0ms)
+      both,
+    gd-dry 4.5s ease-in var(--gd-life, 20s) forwards;
+}
+.gd-bead.gd-soft::before {
+  content: none;
+}
+.gd-bead.gd-soft::after {
+  inset: -38%;
+  border-color: rgba(255, 255, 255, 0.5);
+  animation: gd-ring-soft 440ms ease-out var(--gd-delay, 0ms) both;
+}
+/* Splash micro-droplet flying radially outward from an impact (--gd-fx/fy
+   holds the vector back to the impact centre; translate runs before rotate
+   and scale so it shoots cleanly along its flight line). */
+.gd-bead.gd-speck {
+  animation:
+    gd-fly 210ms cubic-bezier(0.1, 0.82, 0.25, 1) var(--gd-delay, 0ms) both,
+    gd-dry 4.5s ease-in var(--gd-life, 10s) forwards;
+}
+.gd-bead.gd-speck::before,
+.gd-bead.gd-speck::after {
+  content: none;
+}
+/* Seeded beads on initial load and tiny droplets pinched off behind a runner. */
+.gd-bead.gd-quiet {
+  animation:
+    gd-appear 260ms ease-out var(--gd-delay, 0ms) both,
+    gd-dry 4.5s ease-in var(--gd-life, 14s) forwards;
+}
+.gd-bead.gd-quiet::before,
+.gd-bead.gd-quiet::after {
+  content: none;
+}
+@keyframes gd-hit {
+  0% {
+    opacity: 0;
+    scale: 1.95 1.45;
+  }
+  28% {
+    opacity: 1;
+    scale: 0.84 0.92;
+  }
+  58% {
+    scale: 1.08 1.03;
+  }
+  80% {
+    scale: 0.98 1.01;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes gd-hit-soft {
+  0% {
+    opacity: 0;
+    scale: 1.55 1.25;
+  }
+  40% {
+    opacity: 1;
+    scale: 0.9 0.94;
+  }
+  72% {
+    scale: 1.04 1.02;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes gd-flash {
+  0% {
+    opacity: 0.85;
+    scale: 0.45;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.55;
+  }
+}
+@keyframes gd-ring {
+  0% {
+    opacity: 0.78;
+    scale: 0.32;
+  }
+  45% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+@keyframes gd-ring-soft {
+  0% {
+    opacity: 0.54;
+    scale: 0.38;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.62;
+  }
+}
+@keyframes gd-fly {
+  0% {
+    opacity: 0.92;
+    translate: var(--gd-fx, 0px) var(--gd-fy, 0px);
+    scale: 0.55 1.35;
+  }
+  72% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1.15 0.9;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes gd-appear {
+  from {
+    opacity: 0;
+    scale: 0.35;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes gd-dry {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.45;
+  }
+}
+/* A meandering rivulet flowing down the glass: gathers briefly, then snakes
+   down through 7 per-runner waypoints (--x0..6, --y0..6) in organic
+   stick-slip surges. `translate` and `rotate` live in their individual
+   properties (applied before `scale`) so a runner that stops on the pane
+   (.gd-stops) can shrink and dry in place without drifting back toward (0,0). */
+.gd-runner {
+  position: absolute;
+}
+.gd-head {
+  inset: 0;
+  /* Heavy rounded belly below, tapered tail above. */
+  border-radius: 50% 50% 48% 48% / 64% 64% 36% 36%;
+  animation:
+    gd-gather var(--gd-start, 420ms) ease-out both,
+    gd-run-head var(--gd-dur, 3s) cubic-bezier(0.35, 0.05, 0.65, 0.95)
+      var(--gd-start, 420ms) forwards;
+}
+/* Promoted from an existing bead: swells slightly under gravity without fading
+   in from zero. */
+.gd-runner.gd-promoted .gd-head {
+  animation:
+    gd-promote var(--gd-start, 240ms) ease-in-out both,
+    gd-run-head var(--gd-dur, 3s) cubic-bezier(0.35, 0.05, 0.65, 0.95)
+      var(--gd-start, 240ms) forwards;
+}
+/* A trickle that comes to rest on the pane sits glistening, then dries in place. */
+.gd-runner.gd-stops .gd-head {
+  animation:
+    gd-gather var(--gd-start, 420ms) ease-out both,
+    gd-run-head var(--gd-dur, 3s) cubic-bezier(0.35, 0.05, 0.65, 0.95)
+      var(--gd-start, 420ms) forwards,
+    gd-dry 4.5s ease-in
+      calc(var(--gd-start, 420ms) + var(--gd-dur, 3s) + var(--gd-rest, 12s))
+      forwards;
+}
+.gd-runner.gd-stops.gd-promoted .gd-head {
+  animation:
+    gd-promote var(--gd-start, 240ms) ease-in-out both,
+    gd-run-head var(--gd-dur, 3s) cubic-bezier(0.35, 0.05, 0.65, 0.95)
+      var(--gd-start, 240ms) forwards,
+    gd-dry 4.5s ease-in
+      calc(var(--gd-start, 240ms) + var(--gd-dur, 3s) + var(--gd-rest, 12s))
+      forwards;
+}
+/* Curved wet SVG trail: rasterised once and revealed downward in lockstep
+   with the head via clip-path (--c0..6 match --y0..6 across STOP_T). */
+.gd-trail-svg {
+  position: absolute;
+  overflow: visible;
+  clip-path: inset(0 0 100% 0);
+  animation:
+    gd-run-trail var(--gd-dur, 3s) cubic-bezier(0.35, 0.05, 0.65, 0.95)
+      var(--gd-start, 420ms) forwards,
+    gd-trail-dry var(--gd-trail-dry, 5.5s) ease-in
+      calc(var(--gd-start, 420ms) + var(--gd-dur, 3s)) forwards;
+}
+@keyframes gd-gather {
+  0% {
+    opacity: 0;
+    scale: 0.35;
+  }
+  70% {
+    opacity: 1;
+    scale: 1.06 1.04;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes gd-promote {
+  0% {
+    opacity: 1;
+    scale: 0.92;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.07 1.05;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* 7 stops matching STOP_T = [0, 0.16, 0.32, 0.5, 0.68, 0.84, 1] in GlassDrops.tsx. */
+@keyframes gd-run-head {
+  0% {
+    translate: var(--x0, 0px) var(--y0, 0px);
+    rotate: var(--r0, 0deg);
+    transform: scale(var(--sx0, 1), var(--sy0, 1));
+  }
+  16% {
+    translate: var(--x1, 0px) var(--y1, 0px);
+    rotate: var(--r1, 0deg);
+    transform: scale(var(--sx1, 1), var(--sy1, 1));
+  }
+  32% {
+    translate: var(--x2, 0px) var(--y2, 0px);
+    rotate: var(--r2, 0deg);
+    transform: scale(var(--sx2, 1), var(--sy2, 1));
+  }
+  50% {
+    translate: var(--x3, 0px) var(--y3, 0px);
+    rotate: var(--r3, 0deg);
+    transform: scale(var(--sx3, 1), var(--sy3, 1));
+  }
+  68% {
+    translate: var(--x4, 0px) var(--y4, 0px);
+    rotate: var(--r4, 0deg);
+    transform: scale(var(--sx4, 1), var(--sy4, 1));
+  }
+  84% {
+    translate: var(--x5, 0px) var(--y5, 0px);
+    rotate: var(--r5, 0deg);
+    transform: scale(var(--sx5, 1), var(--sy5, 1));
+  }
+  100% {
+    translate: var(--x6, 0px) var(--y6, 0px);
+    rotate: var(--r6, 0deg);
+    transform: scale(var(--sx6, 1), var(--sy6, 1));
+  }
+}
+@keyframes gd-run-trail {
+  0% {
+    clip-path: inset(0 0 var(--c0, 100%) 0);
+  }
+  16% {
+    clip-path: inset(0 0 var(--c1, 84%) 0);
+  }
+  32% {
+    clip-path: inset(0 0 var(--c2, 68%) 0);
+  }
+  50% {
+    clip-path: inset(0 0 var(--c3, 50%) 0);
+  }
+  68% {
+    clip-path: inset(0 0 var(--c4, 32%) 0);
+  }
+  84% {
+    clip-path: inset(0 0 var(--c5, 16%) 0);
+  }
+  100% {
+    clip-path: inset(0 0 var(--c6, 0%) 0);
+  }
+}
+@keyframes gd-trail-dry {
+  to {
+    opacity: 0;
+  }
+}
+/* Quiet hours: the drops stay where they are and nothing moves. */
+.glass-drops.gd-still .gd-field,
+.glass-drops.gd-still .gd-bead,
+.glass-drops.gd-still .gd-bead::before,
+.glass-drops.gd-still .gd-bead::after,
+.glass-drops.gd-still .gd-head,
+.glass-drops.gd-still .gd-trail-svg {
+  animation: none;
+}

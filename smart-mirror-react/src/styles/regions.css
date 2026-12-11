@@ -1,0 +1,147 @@
+/* ---- Regions ---- */
+.region {
+  position: absolute;
+  z-index: 10;
+}
+
+.region.top {
+  top: 0;
+}
+.region.bottom {
+  bottom: 0;
+}
+/* The bottom-left stack ("På skjermen" over the Pi box) stands on the photo
+   strip's baseline — 6px above the screen's edge, where the region itself
+   ends one body margin above it — level with the Dagens vits card at the
+   other end of the strip. */
+.region.bottom.left {
+  transform: translateY(calc(var(--gap-body) - 6px));
+}
+.region.left {
+  left: 0;
+  text-align: left;
+}
+.region.right {
+  right: 0;
+  text-align: right;
+}
+
+/* Shrink the side columns (Norway top-left, China top-right) — clock +
+   weather — so they take less space. */
+.region.top.left {
+  transform: scale(0.8);
+  transform-origin: top left;
+}
+.region.top.right {
+  transform: scale(0.8);
+  transform-origin: top right;
+}
+
+.region.bar {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  text-align: center;
+}
+.region.top.bar {
+  top: 0;
+}
+.region.bottom.bar {
+  bottom: 0;
+}
+
+.region.top.center,
+.region.bottom.center {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+/* Kept centred: the panel used to be nudged +80px right to clear the Norway
+   countdown (top-left), but that module is disabled and the extra 80px pushed
+   the wide match rows into the China column on the right. */
+.region.top.center {
+  transform: translateX(-50%);
+}
+
+/* The World Cup panel (match strip + group tables + bracket) sits here. */
+.region.top.center .container {
+  /* The side columns (Norway left, China right) are fixed-pixel content
+     scaled to 0.8 — about 240px each — so a purely proportional width lets
+     the match rows run under them on smaller screens. */
+  /* An explicit width, not just a cap: the region is absolutely positioned,
+     so it would otherwise shrink-wrap its content — and the rotating row's
+     views are stacked absolutely, contributing no width of their own. */
+  /* The room between the two glass columns (272px each, inside the body
+     margin) less their own 6px gap on each side, so the three stand as one
+     set of panes. */
+  width: min(74vw, calc(100vw - 2 * (var(--gap-body) + 272px + 6px)));
+  box-sizing: border-box;
+  padding: 12px 16px;
+}
+.region.top.center .module {
+  margin-bottom: 6px;
+}
+.region.top.center .module:last-child {
+  margin-bottom: 0;
+}
+
+.region.upper.third {
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.region.middle.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.region.lower.third {
+  bottom: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* Full-screen regions cover the whole viewport, ignoring the body margin. */
+.region.fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+}
+.region.fullscreen.below {
+  z-index: 0;
+}
+/* Full-bleed children (photos, typhoon map) need a sized containing block. */
+.region.fullscreen.below > .container {
+  position: absolute;
+  inset: 0;
+}
+.region.fullscreen.above {
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* Standing down while the globe is up (`hideWithGlobeDaily` in a module's
+   definition, applied in App.tsx; the football panel early in the morning):
+   faded out as the globe fades in, over the same 2.5 s (FADE_IN_MS in
+   EarthGlobe.tsx, styles/modules/earth-globe.css), and back the same way
+   when it goes. Kept in place and running, only not drawn, so the module
+   has its data when it comes back and the Pi paints nothing for it while
+   it is away. */
+.globe-yields {
+  transition:
+    opacity 2.5s ease-in-out,
+    visibility 0s;
+}
+.globe-yields.globe-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2.5s ease-in-out,
+    visibility 0s linear 2.5s;
+}

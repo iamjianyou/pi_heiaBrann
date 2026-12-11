@@ -1,0 +1,38 @@
+/* The mirror's styles, one file per part. The order below is the cascade:
+   later files win over earlier ones at equal specificity, so the glass
+   (which restyles modules standing on a pane) comes last. A module's own
+   look is in modules/<name>.css; what several share is up here. */
+
+/* The page */
+@import "./base.css";
+@import "./utilities.css";
+@import "./animations.css";
+@import "./module.css";
+@import "./regions.css";
+
+/* The left column: clock and weather */
+@import "./modules/clock.css";
+@import "./modules/weather.css";
+@import "./modules/precip-nowcast.css";
+
+/* Football */
+@import "./modules/football/scorers.css";
+@import "./modules/football/match-strip.css";
+@import "./modules/football/today-preview.css";
+@import "./modules/football/live-bar.css";
+@import "./modules/football/goal-celebration.css";
+@import "./modules/football/cards.css";
+@import "./modules/football/conference-league.css";
+
+/* Later football pieces (in the order they were written: some lean on
+   the ones above) */
+@import "./modules/football/red-card.css";
+@import "./modules/football/standings-row.css";
+
+/* Liquid glass: the pane (components/GlassPane), where the panes stand,
+   and what stands on them */
+@import "./glass/pane.css";
+@import "./glass/layout.css";
+@import "./glass/football-panel.css";
+@import "./glass/columns.css";
+@import "./glass/drops.css";

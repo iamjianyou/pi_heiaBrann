@@ -1,0 +1,133 @@
+/* ---- Liquid glass: the football panel -------------------------------------
+   The whole top-centre panel is one pane (the region's container, see
+   GLASS_REGIONS in lib/glassLayout.ts), level
+   with them at the top and 6px from each. In it the row captions are pane
+   headings like "Neste 24 timer", and the match cards are panes within the
+   pane: a lighter tile with a lit top edge, as the current hour is in the
+   24-hour table. Where the glass goes (the globe, the webcam, a landscape
+   photo) the cards take their old dark fill back as it fades, so the small
+   type on them still reads over a busy picture. */
+
+/* Less glass than the columns, so the photo behind the panel shows through:
+   --glass-panel of the full level, which leaves the frosting at a quarter
+   (it goes with the level squared, styles/glass/pane.css) and the tint at
+   half. The cards take back half their dark fill as it goes (below), which
+   is what keeps their small type readable over the clearer picture. Lower
+   levels win, as for the feet in styles/glass/layout.css: over the globe it
+   stays at the light level, and a landscape photo still clears it. */
+.region.top.center {
+  --glass-panel: 0.5;
+}
+.region.top.center .glass-pane {
+  --glass-a: var(--glass-panel);
+}
+body.glass-light .region.top.center .glass-pane {
+  --glass-a: var(--glass-light);
+}
+body.glass-clear .region.top.center .glass-pane {
+  --glass-a: 0;
+}
+/* Small and light, so a caption costs 22px of the panel's height and not
+   31. The margin and line height are shared with the title on the first
+   caption's line (.wcm-title-inline in styles/modules/football/
+   match-strip.css). */
+.region.top.center .wcm-row-label {
+  margin: 4px 0;
+  font-size: 12px;
+  line-height: 14px;
+  letter-spacing: 1.6px;
+  color: rgba(255, 255, 255, 0.7);
+  text-shadow: none;
+}
+.region.top.center .wcm-card:not(.wcm-norway.wcm-upcoming):not(.wcm-live),
+.region.top.center .wcs-card {
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      170deg,
+      rgba(255, 255, 255, calc(0.1 * var(--glass-a))) 0%,
+      rgba(255, 255, 255, calc(0.05 * var(--glass-a))) 60%
+    ),
+    /* 0.48 × (1 − 0.12) ≈ 0.42 over the globe and the webcam: the old card. */
+    rgba(6, 10, 18, calc(0.48 * (1 - var(--glass-a))));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.16 * var(--glass-a))),
+    inset 0 0 0 1px rgba(255, 255, 255, calc(0.06 + 0.04 * var(--glass-a)));
+}
+/* The live score bar, on the same glass: a lit pill of chips rather than
+   the broadcast graphic it was — the clock in a frosted chip, the scores in
+   their own strong colour (still the first thing to read) with a lit top
+   edge, the competition's logo on a light chip (its dark wordmarks need
+   one), all rounded and inset alike. The home/away tint at the ends stays,
+   faint. Where the glass goes — the stadium photos during a Brann match are
+   landscape, so it clears — the bar takes its dark fill back as it fades. */
+.region.top.center .wcm-livebar {
+  gap: 4px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 4px;
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(190, 40, 40, 0.18) 0%,
+      rgba(190, 40, 40, 0) 28%,
+      rgba(40, 70, 190, 0) 72%,
+      rgba(40, 70, 190, 0.18) 100%
+    ),
+    linear-gradient(
+      170deg,
+      rgba(255, 255, 255, calc(0.14 * var(--glass-a))) 0%,
+      rgba(255, 255, 255, calc(0.06 * var(--glass-a))) 60%
+    ),
+    rgba(6, 10, 18, calc(0.5 * (1 - var(--glass-a))));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.22 * var(--glass-a))),
+    inset 0 0 0 1px rgba(255, 255, 255, calc(0.08 + 0.06 * var(--glass-a))),
+    0 6px 18px rgba(0, 0, 0, calc(0.25 * var(--glass-a)));
+}
+/* The clock straight on the bar: the live dot and the minute, no chip —
+   set off from the match by a thin light rule, inset from the bar's edges. */
+.region.top.center .wcm-livebar-time {
+  position: relative;
+  padding: 0 12px 0 10px;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+.region.top.center .wcm-livebar-time::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.28);
+}
+.region.top.center .wcm-livebar-time.soon {
+  background: none;
+  color: rgba(255, 255, 255, 0.9);
+}
+.region.top.center .wcm-livebar-score {
+  border-radius: 9px;
+  /* A lit top edge over the score's own colour (set by the bar's accent). */
+  background-image: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.26),
+    rgba(255, 255, 255, 0) 55%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.3);
+}
+.region.top.center .wcm-livebar-trophy {
+  border-radius: 9px;
+}
+.region.top.center .wcm-livebar-center-logo {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.region.top.center .wcm-livebar-logo-league {
+  height: 26px;
+}
