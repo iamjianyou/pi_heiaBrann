@@ -9,7 +9,9 @@ BRANCH=main
 # nvm's node/npm are not on a systemd service's PATH — add them explicitly.
 # Resolve the newest installed nvm node rather than pinning a version: pinning
 # silently breaks the deploy ("npm: command not found") on the next nvm upgrade.
-NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+# `|| true`: with no nvm, ls fails and set -e + pipefail would end the script
+# here (exit 2) before the fallback below; let it fall back instead.
+NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1 || true)
 export PATH="${NODE_BIN:-/usr/bin}:$PATH"
 
 # Heartbeat + log. Lets you confirm the poll ran even with no terminal/login
