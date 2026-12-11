@@ -4,17 +4,17 @@
 # kiosk. Driven by smart-mirror-update.timer (runs every minute). No sudo.
 set -euo pipefail
 
-REPO=/home/bhd/Documents/pi_heiaBrann
+REPO="$HOME/Documents/pi_heiaBrann"
 BRANCH=main
 # nvm's node/npm are not on a systemd service's PATH — add them explicitly.
 # Resolve the newest installed nvm node rather than pinning a version: pinning
 # silently breaks the deploy ("npm: command not found") on the next nvm upgrade.
-NODE_BIN=$(ls -d /home/bhd/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
+NODE_BIN=$(ls -d "$HOME"/.nvm/versions/node/*/bin 2>/dev/null | sort -V | tail -1)
 export PATH="${NODE_BIN:-/usr/bin}:$PATH"
 
 # Heartbeat + log. Lets you confirm the poll ran even with no terminal/login
 # open: `last-check` is overwritten every run, `update.log` records real deploys.
-STATE_DIR=/home/bhd/.local/state/smart-mirror
+STATE_DIR="$HOME/.local/state/smart-mirror"
 mkdir -p "$STATE_DIR"
 LOG="$STATE_DIR/update.log"
 date -Is > "$STATE_DIR/last-check"

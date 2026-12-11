@@ -33,9 +33,10 @@ the Pi is a read-only copy of GitHub: change things on the PC and push.
 
 ## Setting up the Raspberry Pi 3
 
-Assumes user `bhd` (uid 1000) and the clone at
-`/home/bhd/Documents/pi_heiaBrann`, as on the other mirrors. With another user
-or path, change them in the four files in `deploy/`.
+Works for any user (this Pi's is `brann`): the files in `deploy/` find the
+clone at `~/Documents/pi_heiaBrann` and Node under `~/.nvm`. Clone it there,
+spelled exactly so (capital B), or change the path in the three files in
+`deploy/`.
 
 Use the **64-bit** Raspberry Pi OS with desktop: Electron needs it, and the Pi 3
 has only 1 GB of memory, so leave other programs closed.
@@ -67,7 +68,7 @@ systemctl --user enable --now smart-mirror.service
 systemctl --user enable --now smart-mirror-update.timer
 
 # 5. Keep them running with nobody logged in
-loginctl enable-linger bhd
+loginctl enable-linger "$USER"
 ```
 
 Check: `echo $WAYLAND_DISPLAY` in a desktop terminal should print
