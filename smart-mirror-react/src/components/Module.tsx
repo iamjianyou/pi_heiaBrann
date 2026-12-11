@@ -3,6 +3,7 @@ import appConfig from "../config";
 import { onGlass, rainSide } from "../lib/glassLayout";
 import Clock from "../modules/Clock";
 import PrecipNowcast from "../modules/PrecipNowcast";
+import SystemInfo from "../modules/SystemInfo";
 import Weather from "../modules/Weather";
 import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
@@ -10,6 +11,7 @@ import type {
   ModuleDefinition,
   ModuleName,
   PrecipNowcastConfig,
+  SystemInfoConfig,
   WeatherConfig,
   WorldCupMatchesConfig,
 } from "../types";
@@ -44,6 +46,8 @@ const MODULES: Record<ModuleName, Render> = {
     />
   )),
   precipnowcast: entry<PrecipNowcastConfig>((c) => <PrecipNowcast config={c} />),
+  // At its foot: the Pi box
+  systeminfo: entry<SystemInfoConfig>((c) => <SystemInfo config={c} />),
 
   // Football
   worldcupmatches: entry<WorldCupMatchesConfig>((c) => (

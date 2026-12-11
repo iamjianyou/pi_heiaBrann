@@ -1,15 +1,17 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { espnProxyPlugin } from "./vite/espnProxy";
+import { systemStatsPlugin } from "./vite/systemStats";
 
 // The dev server is how the mirror runs on the Pi (npm start), so its
-// plugin is part of the app: the football feeds' ESPN hop (vite/espnProxy).
+// plugins are part of the app: the football feeds' ESPN hop (vite/espnProxy)
+// and the Pi box's readings (vite/systemStats).
 // The proxies below are the rest of the outside world the browser cannot
 // reach on its own.
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), espnProxyPlugin()],
+  plugins: [react(), espnProxyPlugin(), systemStatsPlugin()],
   // Pre-bundle the single "with-locales" moment build: separate
   // moment/locale/* imports inline private copies under esbuild and lose the
   // locale data, leaving weekday names in English.

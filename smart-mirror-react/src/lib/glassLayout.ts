@@ -15,6 +15,8 @@ const IN_COLUMNS: readonly ModuleName[] = ["clock", "weather", "precipnowcast"];
 const ON_GLASS: Partial<Record<Position, readonly ModuleName[]>> = {
   top_left: IN_COLUMNS,
   top_right: IN_COLUMNS,
+  // The foot of the left column: the Pi box.
+  bottom_left: ["systeminfo"],
 };
 
 /** Regions that are one pane as a whole, whatever is in them: the football

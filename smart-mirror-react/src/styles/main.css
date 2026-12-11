@@ -15,6 +15,9 @@
 @import "./modules/weather.css";
 @import "./modules/precip-nowcast.css";
 
+/* The foot of the left column: the Pi box */
+@import "./modules/system-info.css";
+
 /* Football */
 @import "./modules/football/scorers.css";
 @import "./modules/football/match-strip.css";
@@ -33,6 +36,7 @@
    and what stands on them */
 @import "./glass/pane.css";
 @import "./glass/layout.css";
+@import "./glass/feet.css";
 @import "./glass/football-panel.css";
 @import "./glass/columns.css";
 @import "./glass/drops.css";

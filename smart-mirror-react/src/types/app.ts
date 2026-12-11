@@ -21,7 +21,8 @@ export type ModuleName =
   | "clock"
   | "weather"
   | "precipnowcast"
-  | "worldcupmatches";
+  | "worldcupmatches"
+  | "systeminfo";
 
 export interface ModuleDefinition {
   module: ModuleName;

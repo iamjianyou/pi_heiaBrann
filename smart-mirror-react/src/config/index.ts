@@ -4,10 +4,11 @@ import norwayClock from "./modules/norwayClock";
 import norwayWeatherNow from "./modules/norwayWeatherNow";
 import norwayRainNowcast from "./modules/norwayRainNowcast";
 import norwayWeatherForecast from "./modules/norwayWeatherForecast";
+import systemInfo from "./modules/systemInfo";
 import { LOW_ACTIVITY, SLEEP } from "./switches";
 
 // The Heia Brann mirror: the football panel in the middle and Bergen's
-// clock and weather down the left, nothing else. It is a trimmed copy of
+// clock and weather down the left, with the Pi box at its foot. It is a trimmed copy of
 // ../pi_nordboveien, so a module from there comes back by copying its
 // component, its config file and its stylesheet, then listing it below and in
 // MODULES (components/Module.tsx).
@@ -37,6 +38,8 @@ const config: AppConfig = {
     norwayWeatherNow,
     norwayRainNowcast,
     norwayWeatherForecast,
+    // ===== BOTTOM LEFT: the Pi's health, at the foot of the column =====
+    systemInfo,
   ],
 };
 

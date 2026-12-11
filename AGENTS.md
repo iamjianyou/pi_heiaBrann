@@ -2,7 +2,8 @@
 
 A smart mirror on a Raspberry Pi 3: a 1920×1080 screen with the football
 panel in the middle (ESPN: Eliteserien, Brann in the Conference League,
-Nations League) and Bergen's clock and weather down the left (MET Norway).
+Nations League) and Bergen's clock and weather down the left (MET Norway),
+with the Pi box (the Pi's own temperature, CPU, memory) at its foot.
 Nothing else: no photos, no globe, no seasonal modules. Setup and daily use
 are in `README.md`.
 
@@ -22,8 +23,8 @@ it runs `git reset --hard`, then `npm install` if
 - Commit new files too. A new import left untracked breaks the Pi on restart.
 - The Pi runs the **Vite dev server** (`npm start` = Vite on :3000 +
   Electron), not a build: the `/api-met` and `/api-sportsdb` proxies in
-  `vite.config.ts` and the ESPN hop in `vite/espnProxy.ts` exist only while
-  Vite runs.
+  `vite.config.ts`, the ESPN hop in `vite/espnProxy.ts` and the Pi box's
+  `/api/system` in `vite/systemStats.ts` exist only while Vite runs.
 - The systemd units in `deploy/` were copied by hand to
   `~/.config/systemd/user/` on the Pi; editing them here changes nothing there.
 
@@ -52,8 +53,8 @@ src/components/Module.tsx  the registry: module name → component
 src/modules/             WorldCupMatches (the football panel, with
                          LiveScoreBar, ConferenceLeague, GoalCelebration,
                          WorldCupScorers), Clock, Weather
-                         (+ weatherView/), PrecipNowcast
-src/lib/                 data clients (espn, weather) and small stores
+                         (+ weatherView/), PrecipNowcast, SystemInfo
+src/lib/                 data clients (espn, weather, system) and small stores
 src/styles/main.css      ordered @import list — the ORDER IS THE CASCADE
 ```
 

@@ -1,0 +1,28 @@
+/* ---- Liquid glass: the foot of the left column ---------------------------
+   The Pi box on its pane (the pane itself is glass/pane.css, its size
+   glass/layout.css): the column's own width, its edges in line with the
+   panes above, at the foot of the screen. The forecast above reaches down
+   to it (its cap follows the room, glass/columns.css), so the column is one
+   run of glass from the top of the screen to the foot.
+   The Pi box is the quiet one: the whole pane a step fainter, there to be
+   read when looked for. Its own card comes off for the pane's. */
+.region.bottom.left .systeminfo-module {
+  padding-top: 9px;
+  padding-bottom: 10px;
+  opacity: 0.72;
+}
+.region.bottom.left .si {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+}
+.region.bottom.left .si-title {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.7);
+}

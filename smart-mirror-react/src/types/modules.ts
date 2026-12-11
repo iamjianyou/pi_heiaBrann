@@ -108,3 +108,18 @@ export interface PrecipNowcastConfig {
   /** Minutes to plot. Default 90; the feed reaches a little beyond that. */
   windowMinutes?: number;
 }
+
+/** The Pi box: the Raspberry Pi's CPU temperature and usage, memory and
+ *  uptime, read from /api/system (vite/systemStats.ts). */
+export interface SystemInfoConfig {
+  /** Panel heading. Default "Raspberry Pi". */
+  title?: string;
+  /** Stats poll interval in ms. Default 5000. */
+  updateInterval?: number;
+  /** Show the hostname + load-average footer row. Default true. */
+  showHost?: boolean;
+  /** CPU temperature (°C) at which the reading turns amber. Default 65. */
+  warnTempC?: number;
+  /** CPU temperature (°C) at which the reading turns red. Default 75. */
+  hotTempC?: number;
+}

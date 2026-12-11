@@ -3,9 +3,10 @@
 A Raspberry Pi smart mirror with two things on screen: the **football panel**
 (Eliteserien, Brann in Europe, Nations League) in the middle and **Bergen's
 clock and weather** (the time and date, the weather now, the 90-minute rain
-strip, the 10-day forecast and the next 24 hours) down the left. A trimmed
-copy of `../pi_nordboveien`: same app, same deploy, no photos and no other
-modules.
+strip, the 10-day forecast and the next 24 hours) down the left, with a small
+**Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime). A
+trimmed copy of `../pi_nordboveien`: same app, same deploy, no photos and no
+other modules.
 
 The app is in `smart-mirror-react/` (React + TypeScript + Vite, shown in an
 Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
