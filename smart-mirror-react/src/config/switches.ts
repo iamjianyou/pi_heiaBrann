@@ -26,7 +26,7 @@ export const SLEEP: SleepSettings = {
 // (football is exempt: live match feeds keep their pace). Off for now.
 export const LOW_ACTIVITY: LowActivitySettings = {
   enabled: false,
-  updatesPerPeriod: 2,
+  updatesPerPeriod: 3,
   windows: [
     // A window can take `skipDates: ["2026-12-24"]` to drop it on those
     // dates, or `onlyDates` to make it a one-off.
