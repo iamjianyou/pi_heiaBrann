@@ -4,6 +4,8 @@ import type { ModuleDefinition } from "../../types";
 const eliteserien: ModuleDefinition = {
   module: "worldcupmatches",
   position: "top_center",
+  // TESTING: football panel off. Delete this line to bring it back.
+  disabled: true,
   config: {
     title:
       "ELITESERIEN 2026 · NATIONS LEAGUE · UEFA CONFERENCE & CHAMPIONS LEAGUE",
