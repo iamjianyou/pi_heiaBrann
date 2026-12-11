@@ -33,3 +33,4 @@ export const LOW_ACTIVITY: LowActivitySettings = {
     // { days: [1, 2, 3, 4, 5], start: "09:00", end: "15:30" },
   ],
 };
+//cat ~/.local/state/smart-mirror/update.log
