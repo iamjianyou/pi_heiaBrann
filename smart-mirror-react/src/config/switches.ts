@@ -13,10 +13,10 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low
 // activity, sleep wins. `enabled: false` keeps the mirror awake 24/7.
 export const SLEEP: SleepSettings = {
-  enabled: false,
+  enabled: true,
   // Every night 22:00–06:30. A window that runs past midnight counts on the
   // day it ends, so every day is listed.
-  windows: [{ days: EVERY_DAY, start: "22:00", end: "06:30" }],
+  windows: [{ days: EVERY_DAY, start: "22:00", end: "08:30" }],
   // An hour earlier, 21:00, on nights with no football to follow.
   noFootballWindows: [{ days: EVERY_DAY, start: "21:00", end: "06:30" }],
 };
