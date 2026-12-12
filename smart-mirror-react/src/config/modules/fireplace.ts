@@ -39,7 +39,7 @@ const fireplace: ModuleDefinition = {
     // 1440 gets 1440p, 2160 gets 4K: on the 1080p screen they look a little
     // cleaner than 1080 (YouTube gives them more data), at far more work.
     // If it stutters, 1080, 480 (720p) or 360 (480p) — see above.
-    quality: 1440,
+    quality: 2160,
   },
 };
 
