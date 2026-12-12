@@ -23,6 +23,13 @@ if (forceSoftwareGl) {
 // so a background clip with `videoSound` (and NRK unmuted) is actually heard.
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
+// No keyring. Chromium encrypts cookies (YouTube's, for the fireplace) with
+// a key kept in the desktop's login keyring, and with the Pi logging in on
+// its own that keyring is locked: an "Authentication required" box asks for
+// the password over the mirror. "basic" keeps the key in Electron's own
+// profile instead, so nothing ever asks. Nothing secret is kept here.
+app.commandLine.appendSwitch("password-store", "basic");
+
 // In dev we load the Vite dev server; when packaged we load the built files.
 // Seasonal modules (the Halloween mirror) come and go by their schedule in
 // src/config.ts, not by anything on this URL; "?show=<module>" is only for

@@ -35,9 +35,11 @@ const fireplace: ModuleDefinition = {
       { youtube: "mSX3OyW9Rao" },
       "https://assets.mixkit.co/videos/2707/2707-720.mp4",
     ],
-    // TESTING 1080p (60 fps) on the Pi 3: likely more than it can decode.
-    // If it stutters, 480 (720p) or 360 (480p) — see above.
-    quality: 1080,
+    // TESTING 1440p (60 fps) on the Pi 3: likely more than it can decode.
+    // 1440 gets 1440p, 2160 gets 4K: on the 1080p screen they look a little
+    // cleaner than 1080 (YouTube gives them more data), at far more work.
+    // If it stutters, 1080, 480 (720p) or 360 (480p) — see above.
+    quality: 1440,
   },
 };
 
