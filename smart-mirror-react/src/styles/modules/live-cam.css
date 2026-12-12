@@ -1,0 +1,153 @@
+/* ---- Live webcam (full screen, on its own timer: config/modules/liveCam.ts) ---- */
+.region.fullscreen .livecam-module,
+.region.fullscreen .livecam-module .module-content,
+.live-cam {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+/* Invisible while it buffers; fades in over the black once playing, and
+   back out to it when its time is up (after half a second's wait, kept from
+   ../pi_nordboveien, where the photos need it). Keep the times in step with
+   FADE_IN_MS and FADE_OUT_MS in LiveCam. */
+.live-cam {
+  opacity: 0;
+  transition: opacity 2.5s ease-in-out 0.5s;
+  background: #000;
+}
+.live-cam.live-cam-on {
+  opacity: 1;
+  transition: opacity 2.5s ease-in-out;
+}
+.live-cam video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Darker down both sides and along the top, so the weather columns and the
+   football panel read over a bright sky. */
+.live-cam-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.7) 0,
+      rgba(0, 0, 0, 0.55) 15%,
+      rgba(0, 0, 0, 0) 30%,
+      rgba(0, 0, 0, 0) 70%,
+      rgba(0, 0, 0, 0.55) 85%,
+      rgba(0, 0, 0, 0.7) 100%
+    ),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0) 16%);
+}
+/* Centred at the foot of the screen: the top centre is the football
+   panel's, and this mirror has no photo strip down here (the Pi box keeps
+   to the left column).
+   A pill of liquid glass, the side columns' panes in small: lit from the
+   top-left, a rim that catches the light at that corner and again at the
+   bottom-right, a sheen across the top, and a shadow lifting it off the
+   picture. Clear glass, so the city shows through it: only a faint tint,
+   and the caption's own shadow (below) is what carries it over bright sky
+   or snow. No frosting on the Pi 3: it would be redrawn with every video
+   frame (../pi_nordboveien gives it a 2px backdrop blur). */
+.live-cam-label {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  isolation: isolate; /* the rim and the sheen stay inside the pill */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 24px;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.03) 45%,
+      rgba(255, 255, 255, 0.01) 70%,
+      rgba(255, 255, 255, 0.04) 100%
+    ),
+    rgba(8, 10, 16, 0.12);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 12px rgba(255, 255, 255, 0.08),
+    inset 0 -8px 14px -8px rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.38);
+  font-size: 26px;
+  white-space: nowrap;
+  color: var(--color-text-bright);
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.85),
+    0 0 14px rgba(0, 0, 0, 0.6);
+}
+/* The rim: a ring, bright where the light strikes and where it leaves. */
+.live-cam-label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.24) 18%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.22) 82%,
+    rgba(255, 255, 255, 0.6) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* The sheen: light along the top of the curve, fading down, and a fainter
+   answer at the bottom-right. */
+.live-cam-label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      70% 90% at 18% 0%,
+      rgba(255, 255, 255, 0.12),
+      transparent 62%
+    ),
+    radial-gradient(
+      50% 80% at 90% 100%,
+      rgba(255, 255, 255, 0.08),
+      transparent 65%
+    );
+  pointer-events: none;
+}
+.live-cam-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 10px rgba(255, 59, 48, 0.9);
+  animation: nrk-live-pulse 2s ease-in-out infinite;
+}
+.live-cam-clock {
+  font-variant-numeric: tabular-nums;
+  color: #ffd36b;
+}
+/* The air temperature up on the mountain: warm above zero, ice-blue at or
+   below it, as yr colours them. */
+.live-cam-temp {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #ff9f6b;
+}
+.live-cam-temp.live-cam-temp-frost {
+  color: #8fd3ff;
+}

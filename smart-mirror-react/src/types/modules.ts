@@ -123,3 +123,42 @@ export interface SystemInfoConfig {
   /** CPU temperature (°C) at which the reading turns red. Default 75. */
   hotTempC?: number;
 }
+
+/** One camera for LiveCam: its HLS playlist and the label at the foot. */
+export interface LiveCamCamera {
+  /** The camera's HLS playlist (.m3u8). */
+  url: string;
+  /** Its label; falls back to the module's `title`. */
+  title?: string;
+  /** Where it stands: with `lat` and `lon` the label shows the air
+   *  temperature there right now (MET's nowcast). */
+  lat?: number;
+  lon?: number;
+  /** Metres above sea level, so a mountain top gets its own (colder)
+   *  temperature rather than the model's smoothed ground. */
+  altitude?: number;
+}
+
+/** A live webcam over the whole screen, on a timer (LiveCam). */
+export interface LiveCamConfig {
+  /** Several cameras, taking turns: the next one each turn. Wins over
+   *  `url`. */
+  cameras?: LiveCamCamera[];
+  /** A single camera's HLS playlist (.m3u8), if `cameras` is not given. */
+  url?: string;
+  /** The label at the foot, after a red "live" dot. None if unset. */
+  title?: string;
+  /** IANA zone of a clock after the title, e.g. "Europe/Oslo". None if unset. */
+  timeZone?: string;
+  /** How long it has the screen each turn, ms. Default 120000 (2 min). */
+  showMs?: number;
+  /** A turn at the start of every `everyMs` (counted from the clock, so
+   *  15 min gives :00, :15, :30, :45). Omit to play non-stop. Ignored where
+   *  a globe sets the turns (../pi_nordboveien). */
+  everyMs?: number;
+  /** Start buffering this long before a turn, ms, so it is ready the moment
+   *  it starts. Default 20000. */
+  preloadMs?: number;
+  /** Keep showing through the low-activity windows. Default false. */
+  alwaysOn?: boolean;
+}

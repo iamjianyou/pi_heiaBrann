@@ -2,12 +2,14 @@ import type { ReactNode } from "react";
 import appConfig from "../config";
 import { onGlass, rainSide } from "../lib/glassLayout";
 import Clock from "../modules/Clock";
+import LiveCam from "../modules/LiveCam";
 import PrecipNowcast from "../modules/PrecipNowcast";
 import SystemInfo from "../modules/SystemInfo";
 import Weather from "../modules/Weather";
 import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
   ClockConfig,
+  LiveCamConfig,
   ModuleDefinition,
   ModuleName,
   PrecipNowcastConfig,
@@ -48,6 +50,9 @@ const MODULES: Record<ModuleName, Render> = {
   precipnowcast: entry<PrecipNowcastConfig>((c) => <PrecipNowcast config={c} />),
   // At its foot: the Pi box
   systeminfo: entry<SystemInfoConfig>((c) => <SystemInfo config={c} />),
+
+  // The background: the Fløyen webcam, on a timer
+  livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
 
   // Football
   worldcupmatches: entry<WorldCupMatchesConfig>((c) => (

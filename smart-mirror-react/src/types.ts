@@ -1,6 +1,6 @@
 // Every config shape in one import ("../types"), kept by part under ./types:
 //   app.ts         the layout, the module list, the schedules and settings
-//   modules.ts     the clock's, the weather's, the rain strip's and the Pi box's
+//   modules.ts     the clock's, the weather's, the rain strip's, the Pi box's and the webcam's
 //   football.ts    the football panel's
 export type * from "./types/app";
 export type * from "./types/modules";

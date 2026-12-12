@@ -4,9 +4,10 @@ A Raspberry Pi smart mirror with two things on screen: the **football panel**
 (Eliteserien, Brann in Europe, Nations League) in the middle and **Bergen's
 clock and weather** (the time and date, the weather now, the 90-minute rain
 strip, the 10-day forecast and the next 24 hours) down the left, with a small
-**Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime). A
-trimmed copy of `../pi_nordboveien`: same app, same deploy, no photos and no
-other modules.
+**Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime).
+Every 15 minutes the **live webcam on Fløyen** fills the background for 2
+minutes. A trimmed copy of `../pi_nordboveien`: same app, same deploy, no
+photos and no other modules.
 
 The app is in `smart-mirror-react/` (React + TypeScript + Vite, shown in an
 Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
@@ -20,6 +21,8 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | Football: league, clubs, Brann's Conference League bar | `smart-mirror-react/src/config/modules/eliteserien.ts` |
 | Clock: date format | `smart-mirror-react/src/config/modules/norwayClock.ts` |
 | Weather: place (`lat`/`lon`), headings, wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
+| The whole mirror, or the Fløyen webcam alone (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
+| Fløyen webcam: how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
 | Night sleep (22:00–06:30, 21:00 with no football) | `smart-mirror-react/src/config/switches.ts` |
 
 Try it on a PC: `cd smart-mirror-react && npm install && npm run dev`, then

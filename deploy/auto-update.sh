@@ -58,7 +58,11 @@ git reset --hard "origin/$BRANCH"
 # common "just a code change" deploy fast (seconds instead of minutes).
 if ! git diff --quiet "$LOCAL" "$REMOTE" -- smart-mirror-react/package-lock.json; then
   echo "$(date -Is)  lockfile changed -> npm install" | tee -a "$LOG"
-  npm --prefix smart-mirror-react install
+  # --no-save: install from the lockfile without writing it back. The Pi's
+  # npm may word it differently from the PC's, and a rewritten lockfile
+  # counts as a local change, which pauses every later deploy (the guard
+  # above).
+  npm --prefix smart-mirror-react install --no-save
 fi
 
 # --- put the new code on screen ------------------------------------------

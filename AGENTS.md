@@ -3,8 +3,10 @@
 A smart mirror on a Raspberry Pi 3: a 1920×1080 screen with the football
 panel in the middle (ESPN: Eliteserien, Brann in the Conference League,
 Nations League) and Bergen's clock and weather down the left (MET Norway),
-with the Pi box (the Pi's own temperature, CPU, memory) at its foot.
-Nothing else: no photos, no globe, no seasonal modules. Setup and daily use
+with the Pi box (the Pi's own temperature, CPU, memory) at its foot, and
+the live webcam on Fløyen filling the background for 2 minutes every 15
+(`config/modules/liveCam.ts`). Nothing else: no photos, no globe, no
+seasonal modules. Setup and daily use
 are in `README.md`.
 
 It is a trimmed copy of the sibling repo `../pi_nordboveien` (the full Bergen
@@ -53,7 +55,9 @@ src/components/Module.tsx  the registry: module name → component
 src/modules/             WorldCupMatches (the football panel, with
                          LiveScoreBar, ConferenceLeague, GoalCelebration,
                          WorldCupScorers), Clock, Weather
-                         (+ weatherView/), PrecipNowcast, SystemInfo
+                         (+ weatherView/), PrecipNowcast, SystemInfo,
+                         LiveCam (the webcam; lib/glass.ts clears the
+                         panes while it plays)
 src/lib/                 data clients (espn, weather, system) and small stores
 src/styles/main.css      ordered @import list — the ORDER IS THE CASCADE
 ```

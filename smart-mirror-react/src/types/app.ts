@@ -22,7 +22,8 @@ export type ModuleName =
   | "weather"
   | "precipnowcast"
   | "worldcupmatches"
-  | "systeminfo";
+  | "systeminfo"
+  | "livecam";
 
 export interface ModuleDefinition {
   module: ModuleName;

@@ -1,11 +1,12 @@
 import type { AppConfig } from "../types";
 import eliteserien from "./modules/eliteserien";
+import liveCam from "./modules/liveCam";
 import norwayClock from "./modules/norwayClock";
 import norwayWeatherNow from "./modules/norwayWeatherNow";
 import norwayRainNowcast from "./modules/norwayRainNowcast";
 import norwayWeatherForecast from "./modules/norwayWeatherForecast";
 import systemInfo from "./modules/systemInfo";
-import { LOW_ACTIVITY, SLEEP } from "./switches";
+import { LOW_ACTIVITY, SHOW, SLEEP } from "./switches";
 
 // The Heia Brann mirror: the football panel in the middle and Bergen's
 // clock and weather down the left, with the Pi box at its foot. It is a trimmed copy of
@@ -31,6 +32,8 @@ const config: AppConfig = {
   },
 
   modules: [
+    // ===== Background: the Fløyen webcam, 2 min every 15 min =====
+    liveCam,
     // ===== Football (top centre) =====
     eliteserien,
     // ===== LEFT: Bergen clock and weather =====
@@ -42,5 +45,17 @@ const config: AppConfig = {
     systemInfo,
   ],
 };
+
+// `SHOW` in ./switches.ts: the whole mirror, or the webcam alone.
+if (SHOW === "webcam") {
+  // Just the webcam: no timer (`everyMs`), so it plays non-stop, and on
+  // through the low-activity windows.
+  config.modules = config.modules
+    .filter((m) => m.module === "livecam" && !m.disabled)
+    .map((m) => ({
+      ...m,
+      config: { ...m.config, everyMs: undefined, alwaysOn: true },
+    }));
+}
 
 export default config;

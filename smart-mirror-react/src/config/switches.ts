@@ -2,12 +2,24 @@ import type { LowActivitySettings, SleepSettings } from "../types";
 
 // =====================================================================
 //  THE MIRROR'S SWITCHES — what you flip day to day, all in one place:
-//  when it sleeps and when it idles.
+//  what is on screen, when it sleeps and when it idles.
 //  Each module's own settings stay in its file under ./modules.
 //  Days are 0=Sun 1=Mon … 6=Sat; times are the mirror's local time.
 // =====================================================================
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+
+// ----- What is on screen ---------------------------------------------
+//   "all"     the whole mirror — normal. The Fløyen webcam takes the
+//             background for 2 minutes every 15 (./modules/liveCam.ts).
+//   "webcam"  only the Fløyen webcam, full screen and non-stop, through
+//             the low-activity hours too. Heavy for the Pi 3, which
+//             decodes the 1080p stream the whole time (about 40 GB of data
+//             a day): for looking at it, then back to "all".
+// The night sleep still applies to both. (../pi_nordboveien also has
+// "globe" and "trick": this mirror has neither module.)
+export type ShowMode = "all" | "webcam";
+export const SHOW: ShowMode = "all";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low
