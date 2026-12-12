@@ -163,9 +163,23 @@ export interface LiveCamConfig {
   alwaysOn?: boolean;
 }
 
-/** A fire (peis) over the whole screen: a short video file, without
- *  sound, round and round (Fireplace). */
+/** One fire for Fireplace: a plain video file's address (an .mp4, 720p at
+ *  most on the Pi 3), or a YouTube video by its id (the `v=` in its
+ *  address), started at `start` seconds and going round to it. */
+export type FireplaceSource = string | { youtube: string; start?: number };
+
+/** A fire (peis) over the whole screen, without sound, round and round
+ *  (Fireplace). */
 export interface FireplaceConfig {
-  /** The clip's address (an .mp4). Keep it to 720p on the Pi 3. */
-  src: string;
+  /** Tried in order; the first that plays stays. One that has not started
+   *  within 90 s, or fails later, hands over to the next. */
+  sources: FireplaceSource[];
+  /** A YouTube player's height in px before it is scaled up to the screen:
+   *  YouTube sends a stream a step above that size. 360 gets 480p at 30 fps,
+   *  right for the Pi 3; 480 gets 720p at 60 fps, too heavy for it.
+   *  Default 360. */
+  quality?: number;
+  /** A YouTube player is scaled this much past the screen's edges, so
+   *  YouTube's own edges stay off-screen. Default 1.04. */
+  zoom?: number;
 }

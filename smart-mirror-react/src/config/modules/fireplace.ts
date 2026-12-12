@@ -3,23 +3,33 @@ import type { ModuleDefinition } from "../../types";
 // ===== The fire (peis), full screen =====
 // Only on the mirror with `SHOW: "fireplace"` in ../switches.ts: then it is
 // the whole screen, playing without sound, round and round.
-// The clip is "A fireplace lit at Christmas time" from Mixkit
-// (mixkit.co/free-stock-video/a-fireplace-lit-at-christmas-time-2707/),
-// free to use under the Mixkit License. 720p, 11 s, 3.5 MB: fetched once,
-// then it loops from memory.
-// Other fires from Mixkit, same address with another number (and -360,
-// -720 or -1080 for the size; keep to 720 on the Pi 3):
-//   2709   close-up of logs in a fireplace, 14 s
-//   25027  embers and low flames on black, 12 s
-//   22834  logs burning in a pit, on black (like a campfire), 50 s,
-//          17.6 MB at 720p
-// (YouTube does not work here: its embedded player asks the mirror to sign
-// in to prove it is not a bot, and never plays.)
+//
+// `sources` are tried in order, and the first that plays stays:
+//   1. "Fireplace Evenings of Calm: Burning Logs, Crackling Sounds…" by
+//      Fireplace 4K on YouTube (youtube.com/watch?v=mSX3OyW9Rao). YouTube
+//      picks the stream by the player's size: `quality: 360` gets 480p at
+//      30 fps (VP9), which the Pi 3 can decode; 480 already gets 720p at
+//      60 fps, too much for it. YouTube may put an ad in now and then, and
+//      on some networks it refuses an embedded player altogether (it asks
+//      it to sign in to prove it is not a bot).
+//   2. If YouTube has not started within 90 s: "A fireplace lit at
+//      Christmas time" from Mixkit (mixkit.co/free-stock-video/
+//      a-fireplace-lit-at-christmas-time-2707/), free to use. 720p, 11 s,
+//      3.5 MB, fetched once and looping from memory.
+// Another YouTube fire is `{ youtube: "<the v= in its address>" }`; its
+// owner has to allow it to be played outside YouTube. Other Mixkit fires
+// are the same address with another number (keep to -720 on the Pi 3):
+// 2709 close-up of logs, 25027 embers on black, 22834 logs burning in a
+// pit (like a campfire, 50 s).
 const fireplace: ModuleDefinition = {
   module: "fireplace",
   position: "fullscreen_below",
   config: {
-    src: "https://assets.mixkit.co/videos/2707/2707-720.mp4",
+    sources: [
+      { youtube: "mSX3OyW9Rao" },
+      "https://assets.mixkit.co/videos/2707/2707-720.mp4",
+    ],
+    quality: 360,
   },
 };
 

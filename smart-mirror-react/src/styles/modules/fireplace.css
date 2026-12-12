@@ -8,17 +8,38 @@
   overflow: hidden;
   background: #000;
 }
-/* The clip fills the screen, cropped rather than letterboxed, and fades in
-   from black once it plays. */
+/* Whichever source plays fades in from black (Fireplace.tsx). */
+.fireplace-video,
+.fireplace-stage {
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+  pointer-events: none;
+}
+.fireplace-video.is-on,
+.fireplace-stage.is-on {
+  opacity: 1;
+}
+/* A video file fills the screen, cropped rather than letterboxed. */
 .fireplace-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.5s ease-in-out;
 }
-.fireplace-video.is-on {
-  opacity: 1;
+/* The YouTube player, drawn small (its `quality`) and scaled up from the
+   middle to cover the screen (Fireplace.tsx sets the size and the scale).
+   Not to be touched: a pointer over it brings up YouTube's buttons. */
+.fireplace-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}
+.fireplace-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
 }
