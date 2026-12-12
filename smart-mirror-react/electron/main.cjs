@@ -63,6 +63,61 @@ function createWindow() {
     const quit = input.key === "Escape" || ((input.meta || input.control) && input.key.toLowerCase() === "q");
     if (quit) app.quit();
   });
+
+  watchFireplace(win);
+}
+
+// What the fireplace's YouTube player is really playing, once a minute in
+// the kiosk's log:
+//   journalctl --user -u smart-mirror.service --since "10 min ago" | grep fireplace
+// `quality` (config/modules/fireplace.ts) only says what YouTube starts with:
+// a player that cannot keep up drops frames, and YouTube then lowers the
+// quality by itself. This shows the screen as the page sees it, the stream
+// playing now against the one asked for ("now / wanted"), and the frames
+// dropped in the last minute. Silent when there is no YouTube player.
+function watchFireplace(win) {
+  let last = null;
+  const probe = `(() => {
+    const v = document.querySelector("video");
+    if (!v) return null;
+    const q = v.getVideoPlaybackQuality();
+    let codec = "", res = "";
+    try {
+      const s = document.getElementById("movie_player").getStatsForNerds();
+      codec = s.codecs || "";
+      res = s.resolution || "";
+    } catch {}
+    return { w: v.videoWidth, h: v.videoHeight, res, codec,
+             total: q.totalVideoFrames, dropped: q.droppedVideoFrames };
+  })()`;
+  setInterval(async () => {
+    try {
+      const frame = win.webContents.mainFrame.framesInSubtree.find((f) =>
+        f.url.includes("youtube"),
+      );
+      if (!frame) {
+        last = null;
+        return;
+      }
+      const v = await frame.executeJavaScript(probe);
+      if (!v) return;
+      const screen = await win.webContents.executeJavaScript(
+        "`${innerWidth}x${innerHeight} (pixel ratio ${devicePixelRatio})`",
+      );
+      const total = v.total - (last ? last.total : 0);
+      const dropped = v.dropped - (last ? last.dropped : 0);
+      last = v;
+      const pct = total > 0 ? Math.round((100 * dropped) / total) : 0;
+      console.log(
+        `fireplace: screen ${screen} · playing ${v.w}x${v.h}` +
+          (v.res ? ` [now / wanted: ${v.res}]` : "") +
+          ` · ${v.codec.split(" ")[0] || "?"}` +
+          ` · last minute: ${total} frames, ${dropped} dropped (${pct}%)`,
+      );
+    } catch {
+      // The player was going or coming: next minute.
+    }
+  }, 60_000);
 }
 
 app.whenReady().then(() => {
