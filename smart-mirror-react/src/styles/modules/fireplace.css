@@ -1,0 +1,33 @@
+/* ---- The fire (peis), full screen: SHOW "fireplace" in config/switches.ts ---- */
+.region.fullscreen .fireplace-module,
+.region.fullscreen .fireplace-module .module-content,
+.fireplace {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+/* The player, drawn small (its `quality`) and scaled up from the middle to
+   cover the screen (Fireplace.tsx sets the size and the scale). It fades in
+   from black once YouTube's title has cleared. Not to be
+   touched: a pointer over it brings up YouTube's buttons. */
+.fireplace-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+  opacity: 0;
+  transition: opacity 1.5s ease-in-out;
+  pointer-events: none;
+}
+.fireplace-stage.is-on {
+  opacity: 1;
+}
+.fireplace-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+}

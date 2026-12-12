@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import appConfig from "../config";
 import { onGlass, rainSide } from "../lib/glassLayout";
 import Clock from "../modules/Clock";
+import Fireplace from "../modules/Fireplace";
 import LiveCam from "../modules/LiveCam";
 import PrecipNowcast from "../modules/PrecipNowcast";
 import SystemInfo from "../modules/SystemInfo";
@@ -9,6 +10,7 @@ import Weather from "../modules/Weather";
 import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
   ClockConfig,
+  FireplaceConfig,
   LiveCamConfig,
   ModuleDefinition,
   ModuleName,
@@ -53,6 +55,8 @@ const MODULES: Record<ModuleName, Render> = {
 
   // The background: the Fløyen webcam, on a timer
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
+  // The fire, alone on the screen (SHOW "fireplace" in switches.ts)
+  fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),
 
   // Football
   worldcupmatches: entry<WorldCupMatchesConfig>((c) => (

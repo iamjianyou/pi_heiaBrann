@@ -162,3 +162,24 @@ export interface LiveCamConfig {
   /** Keep showing through the low-activity windows. Default false. */
   alwaysOn?: boolean;
 }
+
+/** A fire (peis) over the whole screen: a long YouTube video, without
+ *  sound, round and round (Fireplace). */
+export interface FireplaceConfig {
+  /** The YouTube video's id: the `v=` in its address. */
+  videoId: string;
+  /** Second of the video to start from (and to go round to). Default 0. */
+  start?: number;
+  /** The player's height in px before it is scaled up to the screen:
+   *  YouTube sends the stream for that size. 360 is lightest, 720 sharper
+   *  but heavy for the Pi 3. Default 480. */
+  quality?: number;
+  /** Scaled this much past the screen's edges, so YouTube's own edges stay
+   *  off-screen. Default 1.04. */
+  zoom?: number;
+  /** Play its sound (through the screen's speakers, if it has any).
+   *  Default false. */
+  sound?: boolean;
+  /** Volume 0–100 when `sound` is on. Default 40. */
+  volume?: number;
+}

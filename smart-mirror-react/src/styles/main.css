@@ -21,6 +21,9 @@
 /* The background: the Fløyen webcam */
 @import "./modules/live-cam.css";
 
+/* The fire, alone on the screen (SHOW "fireplace") */
+@import "./modules/fireplace.css";
+
 /* Football */
 @import "./modules/football/scorers.css";
 @import "./modules/football/match-strip.css";

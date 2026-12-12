@@ -1,5 +1,6 @@
 import type { AppConfig } from "../types";
 import eliteserien from "./modules/eliteserien";
+import fireplace from "./modules/fireplace";
 import liveCam from "./modules/liveCam";
 import norwayClock from "./modules/norwayClock";
 import norwayWeatherNow from "./modules/norwayWeatherNow";
@@ -46,8 +47,11 @@ const config: AppConfig = {
   ],
 };
 
-// `SHOW` in ./switches.ts: the whole mirror, or the webcam alone.
-if (SHOW === "webcam") {
+// `SHOW` in ./switches.ts: the whole mirror, or one thing alone.
+if (SHOW === "fireplace") {
+  // Just the fire: it is in no other mode, so it is not in the list above.
+  config.modules = [fireplace];
+} else if (SHOW === "webcam") {
   // Just the webcam: no timer (`everyMs`), so it plays non-stop, and on
   // through the low-activity windows.
   config.modules = config.modules

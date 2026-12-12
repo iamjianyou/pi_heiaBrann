@@ -16,10 +16,13 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             the low-activity hours too. Heavy for the Pi 3, which
 //             decodes the 1080p stream the whole time (about 40 GB of data
 //             a day): for looking at it, then back to "all".
-// The night sleep still applies to both. (../pi_nordboveien also has
+//   "fireplace"  only the fire (peis), full screen and non-stop, without
+//             sound (./modules/fireplace.ts). Never in "all": this is the
+//             only way it is shown, and "all" turns it off again.
+// The night sleep still applies to all three. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
-export type ShowMode = "all" | "webcam";
-export const SHOW: ShowMode = "webcam";
+export type ShowMode = "all" | "webcam" | "fireplace";
+export const SHOW: ShowMode = "fireplace";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low
