@@ -7,9 +7,15 @@ import type { ModuleDefinition } from "../../types";
 // `sources` are tried in order, and the first that plays stays:
 //   1. "Fireplace Evenings of Calm: Burning Logs, Crackling Sounds…" by
 //      Fireplace 4K on YouTube (youtube.com/watch?v=mSX3OyW9Rao). YouTube
-//      picks the stream by the player's size: `quality: 360` gets 480p at
-//      30 fps (VP9), which the Pi 3 can decode; 480 already gets 720p at
-//      60 fps, too much for it. YouTube may put an ad in now and then, and
+//      picks the stream by the player's size, and this video has only two
+//      steps that suit the Pi 3:
+//        quality: 360  480p at 30 fps (VP9): light, but soft on a 1080p
+//                      screen.
+//        quality: 480  720p at 60 fps (VP9): sharp, but a lot for the Pi 3
+//                      to decode. If it stutters, YouTube itself drops to
+//                      a lower quality, which looks worse than 360 — go
+//                      back to 360 then.
+//      YouTube may put an ad in now and then, and
 //      on some networks it refuses an embedded player altogether (it asks
 //      it to sign in to prove it is not a bot).
 //   2. If YouTube has not started within 90 s: "A fireplace lit at
@@ -29,7 +35,8 @@ const fireplace: ModuleDefinition = {
       { youtube: "mSX3OyW9Rao" },
       "https://assets.mixkit.co/videos/2707/2707-720.mp4",
     ],
-    quality: 360,
+    // TESTING 720p on the Pi 3 (see above): 360 if it stutters.
+    quality: 480,
   },
 };
 
