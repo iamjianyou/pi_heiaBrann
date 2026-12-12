@@ -22,7 +22,7 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | Clock: date format | `smart-mirror-react/src/config/modules/norwayClock.ts` |
 | Weather: place (`lat`/`lon`), headings, wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
 | The whole mirror, or the Fløyen webcam or the fire (peis) alone (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
-| The fire: which YouTube video, quality, sound | `smart-mirror-react/src/config/modules/fireplace.ts` |
+| The fire: which clip | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | Fløyen webcam: how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
 | Night sleep (22:00–06:30, 21:00 with no football) | `smart-mirror-react/src/config/switches.ts` |
 
