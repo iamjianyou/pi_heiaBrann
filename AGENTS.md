@@ -57,9 +57,10 @@ src/modules/             WorldCupMatches (the football panel, with
                          WorldCupScorers), Clock, Weather
                          (+ weatherView/), PrecipNowcast, SystemInfo,
                          LiveCam (the webcam; lib/glass.ts clears the
-                         panes while it plays), Fireplace (a YouTube fire,
-                         a clip if YouTube will not play; only with SHOW
-                         "fireplace"; lib/youtube.ts)
+                         panes while it plays), Fireplace (a copy of a
+                         fire in public/fire/, YouTube and a clip after it
+                         to fall back on; only with SHOW "fireplace";
+                         lib/youtube.ts)
 src/lib/                 data clients (espn, weather, system) and small stores
 src/styles/main.css      ordered @import list — the ORDER IS THE CASCADE
 ```

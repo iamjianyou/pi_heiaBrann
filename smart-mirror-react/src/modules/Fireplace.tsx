@@ -91,8 +91,10 @@ function useGiveUp(on: boolean, onFail: () => void): void {
   }, [on]);
 }
 
-/** A plain video file (.mp4), looping. A clip of a few MB is fetched once and
- *  then loops from memory; keep it to 720p on the Pi 3. */
+/** A plain video file (.mp4), looping. One in public/ comes from the
+ *  mirror's own Vite, so it needs no network; keep it to about 1080p at
+ *  30 fps and 5 Mbit/s at most, as the Pi 3 decodes it in software
+ *  (config/modules/fireplace.ts). */
 function FireClip({ src, onFail }: { src: string; onFail: () => void }) {
   const [on, setOn] = useState(false);
   useGiveUp(on, onFail);
