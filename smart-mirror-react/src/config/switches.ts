@@ -37,11 +37,13 @@ export const SHOW: ShowMode = "fireplace+webcam";
 // activity, sleep wins. `enabled: false` keeps the mirror awake 24/7.
 export const SLEEP: SleepSettings = {
   enabled: true,
-  // Every night 22:00–06:30. A window that runs past midnight counts on the
-  // day it ends, so every day is listed.
-  windows: [{ days: EVERY_DAY, start: "22:00", end: "08:30" }],
-  // An hour earlier, 21:00, on nights with no football to follow.
-  noFootballWindows: [{ days: EVERY_DAY, start: "21:00", end: "06:30" }],
+  // Every day from 16:00 until 08:50 the next morning, football or not:
+  // nothing runs, the screen is black. A window that runs past midnight
+  // counts on the day it ends, so every day is listed.
+  windows: [{ days: EVERY_DAY, start: "16:00", end: "08:50" }],
+  // Earlier sleep on nights with no football to follow (`noFootballWindows`,
+  // e.g. 21:00–06:30) has nothing to add while the window above starts at
+  // 16:00, so there is none.
 };
 
 // ----- Low activity: nobody is in to watch ----------------------------

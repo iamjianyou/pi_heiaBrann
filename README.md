@@ -24,7 +24,7 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | The whole mirror, the Fløyen webcam or the fire (peis) alone, or the fire and the webcam by turns (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | Webcam: Fløyen, Ulriken (off for now), how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
-| Night sleep (22:00–06:30, 21:00 with no football) | `smart-mirror-react/src/config/switches.ts` |
+| Sleep (16:00–08:50 every day, football or not) | `smart-mirror-react/src/config/switches.ts` |
 
 Try it on a PC: `cd smart-mirror-react && npm install && npm run dev`, then
 open <http://localhost:3000> at 1920×1080.
