@@ -5,8 +5,8 @@ A Raspberry Pi smart mirror with two things on screen: the **football panel**
 clock and weather** (the time and date, the weather now, the 90-minute rain
 strip, the 10-day forecast and the next 24 hours) down the left, with a small
 **Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime).
-Every 15 minutes a **live webcam** fills the background for 2 minutes,
-Fløyen and Ulriken by turns. A trimmed copy of `../pi_nordboveien`: same app, same deploy, no
+Every 15 minutes the **live webcam on Fløyen** fills the background for 2
+minutes (Ulriken is ready to take turns with it, switched off for now). A trimmed copy of `../pi_nordboveien`: same app, same deploy, no
 photos and no other modules.
 
 The app is in `smart-mirror-react/` (React + TypeScript + Vite, shown in an
@@ -21,9 +21,9 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | Football: league, clubs, Brann's Conference League bar | `smart-mirror-react/src/config/modules/eliteserien.ts` |
 | Clock: date format | `smart-mirror-react/src/config/modules/norwayClock.ts` |
 | Weather: place (`lat`/`lon`), headings, wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
-| The whole mirror, or the webcams or the fire (peis) alone (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
+| The whole mirror, or the Fløyen webcam or the fire (peis) alone (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
-| Webcams (Fløyen, Ulriken): which, how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
+| Webcam: Fløyen, Ulriken (off for now), how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
 | Night sleep (22:00–06:30, 21:00 with no football) | `smart-mirror-react/src/config/switches.ts` |
 
 Try it on a PC: `cd smart-mirror-react && npm install && npm run dev`, then

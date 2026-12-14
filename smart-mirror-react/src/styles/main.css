@@ -18,7 +18,7 @@
 /* The foot of the left column: the Pi box */
 @import "./modules/system-info.css";
 
-/* The background: the Fløyen and Ulriken webcams */
+/* The background: the Fløyen webcam */
 @import "./modules/live-cam.css";
 
 /* The fire, alone on the screen (SHOW "fireplace") */

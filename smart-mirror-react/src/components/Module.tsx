@@ -53,7 +53,7 @@ const MODULES: Record<ModuleName, Render> = {
   // At its foot: the Pi box
   systeminfo: entry<SystemInfoConfig>((c) => <SystemInfo config={c} />),
 
-  // The background: the Fløyen and Ulriken webcams, on a timer
+  // The background: the Fløyen webcam, on a timer (Ulriken off for now)
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
   // The fire, alone on the screen (SHOW "fireplace" in switches.ts)
   fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),
