@@ -61,6 +61,11 @@ export interface ModuleDefinition {
    *  globe and back when it goes, but kept running underneath (App.tsx),
    *  so it has its data when it comes back. */
   hideWithGlobeDaily?: DayWindow[];
+  /** Shown only while the webcam (LiveCam) covers the screen: faded in once
+   *  it is up and out as it goes, but kept running in between, so it has
+   *  its data when it comes back. Set by SHOW "fireplace+webcam"
+   *  (config/index.ts) on the clock and the weather. */
+  onlyWithWebcam?: boolean;
   config?: Record<string, unknown>;
 }
 

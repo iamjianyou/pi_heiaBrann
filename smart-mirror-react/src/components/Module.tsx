@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import appConfig from "../config";
 import { onGlass, rainSide } from "../lib/glassLayout";
+import { canStandDown } from "../lib/moduleSchedule";
 import Clock from "../modules/Clock";
 import Fireplace from "../modules/Fireplace";
 import LiveCam from "../modules/LiveCam";
@@ -80,15 +81,17 @@ export default function Module({
   hidden = false,
 }: {
   definition: ModuleDefinition;
-  /** Standing down for the globe (`hideWithGlobeDaily`): faded out, still
-   *  mounted. */
+  /** Standing down for the globe (`hideWithGlobeDaily`), or waiting for
+   *  the webcam (`onlyWithWebcam`): faded out, still mounted. */
   hidden?: boolean;
 }) {
   const content = renderModule(definition);
   // Collapse the wrapper when the module renders nothing.
   if (content == null) return null;
-  const yields = Boolean(definition.hideWithGlobeDaily?.length);
-  const className = `module ${definition.module}-module${globeClass(yields, hidden)}`;
+  const className = `module ${definition.module}-module${globeClass(
+    canStandDown(definition),
+    hidden,
+  )}`;
   const inside = (
     <>
       {definition.header && <header>{definition.header}</header>}
@@ -103,9 +106,9 @@ export default function Module({
   );
 }
 
-/** The classes that fade a module, or a region, out for the globe
- *  (styles/regions.css): `globe-yields` on whatever can stand down, for the
- *  fade back in, and `globe-hidden` while it has. */
+/** The classes that fade a module, or a region, out for the globe or
+ *  until the webcam (styles/regions.css): `globe-yields` on whatever can
+ *  stand down, for the fade back in, and `globe-hidden` while it has. */
 export function globeClass(yields: boolean, hidden: boolean): string {
   if (!yields) return "";
   return hidden ? " globe-yields globe-hidden" : " globe-yields";

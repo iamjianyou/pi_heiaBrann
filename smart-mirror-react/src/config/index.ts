@@ -1,4 +1,4 @@
-import type { AppConfig } from "../types";
+import type { AppConfig, ModuleName } from "../types";
 import eliteserien from "./modules/eliteserien";
 import fireplace from "./modules/fireplace";
 import liveCam from "./modules/liveCam";
@@ -64,11 +64,18 @@ if (SHOW === "fireplace") {
   // The fire, and the webcam over it on its own timer (`everyMs`), on
   // through the low-activity windows. The fire first, so the webcam stacks
   // on top of it; it pauses while the webcam covers it (Fireplace).
+  // The clock and the weather down the left come with the webcam only
+  // (`onlyWithWebcam`): never over the fire.
+  const withWebcam: readonly ModuleName[] = ["clock", "weather", "precipnowcast"];
   config.modules = [
     fireplace,
     ...config.modules
-      .filter((m) => m.module === "livecam" && !m.disabled)
-      .map((m) => ({ ...m, config: { ...m.config, alwaysOn: true } })),
+      .filter((m) => !m.disabled && (m.module === "livecam" || withWebcam.includes(m.module)))
+      .map((m) =>
+        m.module === "livecam"
+          ? { ...m, config: { ...m.config, alwaysOn: true } }
+          : { ...m, onlyWithWebcam: true },
+      ),
   ];
 }
 

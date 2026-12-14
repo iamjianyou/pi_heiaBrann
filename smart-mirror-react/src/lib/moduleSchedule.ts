@@ -38,6 +38,23 @@ export function hiddenWithGlobe(
   return m.hideWithGlobeDaily?.some((w) => inDayWindow(now, w)) ?? false;
 }
 
+/** True while the module waits for the webcam (`onlyWithWebcam`): the
+ *  webcam is not covering the screen. Not with "?show=". */
+export function hiddenWithoutWebcam(
+  m: ModuleDefinition,
+  webcamUp: boolean,
+): boolean {
+  if (!m.onlyWithWebcam || FORCE_SHOW.includes(m.module)) return false;
+  return !webcamUp;
+}
+
+/** Whether the module ever stands down for the globe or the webcam: it
+ *  then fades out and back (globeClass in components/Module.tsx) rather
+ *  than coming and going at once. */
+export function canStandDown(m: ModuleDefinition): boolean {
+  return Boolean(m.hideWithGlobeDaily?.length) || Boolean(m.onlyWithWebcam);
+}
+
 /** showFrom/showUntil window (local time, `showUntil` exclusive), minus the
  *  hideFrom/hideUntil gap (same format, `hideUntil` exclusive), then the
  *  yearly showYearly window and the weekly showDaily/hideDaily windows.

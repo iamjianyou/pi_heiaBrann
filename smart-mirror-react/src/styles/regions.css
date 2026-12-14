@@ -130,7 +130,9 @@
    definition, applied in App.tsx; the football panel early in the morning):
    faded out as the globe fades in, over the same 2.5 s (FADE_IN_MS in
    EarthGlobe.tsx, styles/modules/earth-globe.css), and back the same way
-   when it goes. Kept in place and running, only not drawn, so the module
+   when it goes. The same for a module shown only with the webcam
+   (`onlyWithWebcam`, SHOW "fireplace+webcam"): in once the webcam covers
+   the screen, out as it starts to go. Kept in place and running, only not drawn, so the module
    has its data when it comes back and the Pi paints nothing for it while
    it is away. */
 .globe-yields {

@@ -3,8 +3,19 @@ import config from "./config";
 import moment from "./lib/moment";
 import { useFootballGameDuringOvernight } from "./lib/footballSchedule";
 import { GLASS_REGIONS } from "./lib/glassLayout";
-import { isEarthBackdropActive, subscribeEarthBackdrop } from "./lib/earthBackdrop";
-import { FORCE_SHOW, hiddenWithGlobe, isDue } from "./lib/moduleSchedule";
+import {
+  isEarthBackdropActive,
+  isLiveCamCovering,
+  subscribeEarthBackdrop,
+  subscribeLiveCamCovering,
+} from "./lib/earthBackdrop";
+import {
+  FORCE_SHOW,
+  canStandDown,
+  hiddenWithGlobe,
+  hiddenWithoutWebcam,
+  isDue,
+} from "./lib/moduleSchedule";
 import { isSleeping } from "./lib/sleep";
 import type { Position } from "./types";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -52,6 +63,9 @@ export default function App() {
   // The globe coming and going, for the modules that stand down while it is
   // up (`hideWithGlobeDaily`): as it happens, not at the next tick.
   const globeUp = useSyncExternalStore(subscribeEarthBackdrop, isEarthBackdropActive);
+  // The webcam covering the screen, for the modules shown only with it
+  // (`onlyWithWebcam`): as it happens too.
+  const webcamUp = useSyncExternalStore(subscribeLiveCamCovering, isLiveCamCovering);
 
   // A "?show=" try-out keeps the mirror awake, so it can be tried any hour.
   if (FORCE_SHOW.length === 0 && isSleeping(now, footballGame)) {
@@ -65,15 +79,15 @@ export default function App() {
           (m) => m.position === region && !m.disabled && isDue(m, now),
         );
         if (modules.length === 0) return null;
-        const hidden = modules.map((m) => hiddenWithGlobe(m, now, globeUp));
+        const hidden = modules.map(
+          (m) => hiddenWithGlobe(m, now, globeUp) || hiddenWithoutWebcam(m, webcamUp),
+        );
         // A region that is one pane of glass as a whole (the football
         // panel) wears it on its container, so the region fades out too
-        // when every module in it stands down for the globe, pane and all.
+        // when every module in it stands down for the globe or the webcam,
+        // pane and all.
         const Container = GLASS_REGIONS.has(region) ? GlassPane : "div";
-        const regionFade = globeClass(
-          modules.every((m) => Boolean(m.hideWithGlobeDaily?.length)),
-          hidden.every(Boolean),
-        );
+        const regionFade = globeClass(modules.every(canStandDown), hidden.every(Boolean));
         return (
           <div key={region} className={`region ${region.replace(/_/g, " ")}${regionFade}`}>
             <Container className="container">

@@ -24,8 +24,9 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             screen: the fire, with the webcam fading in over it on its
 //             timer (2 minutes at :00, :15, :30, :45; `showMs` and `everyMs`
 //             in ./modules/liveCam.ts), through the low-activity hours too.
-//             The fire pauses under the webcam, so the Pi 3 decodes one
-//             video at a time.
+//             The clock and the weather down the left come with the
+//             webcam, never over the fire. The fire pauses under the
+//             webcam, so the Pi 3 decodes one video at a time.
 // The night sleep still applies to all four. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
 export type ShowMode = "all" | "webcam" | "fireplace" | "fireplace+webcam";
