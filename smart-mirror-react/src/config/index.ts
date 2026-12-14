@@ -33,7 +33,7 @@ const config: AppConfig = {
   },
 
   modules: [
-    // ===== Background: the Fløyen webcam, 2 min every 15 min =====
+    // ===== Background: the Fløyen and Ulriken webcams, 2 min every 15 min =====
     liveCam,
     // ===== Football (top centre) =====
     eliteserien,

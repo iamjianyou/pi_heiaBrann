@@ -4,8 +4,8 @@ A smart mirror on a Raspberry Pi 3: a 1920×1080 screen with the football
 panel in the middle (ESPN: Eliteserien, Brann in the Conference League,
 Nations League) and Bergen's clock and weather down the left (MET Norway),
 with the Pi box (the Pi's own temperature, CPU, memory) at its foot, and
-the live webcam on Fløyen filling the background for 2 minutes every 15
-(`config/modules/liveCam.ts`). Nothing else: no photos, no globe, no
+the live webcams on Fløyen and Ulriken taking turns filling the background
+for 2 minutes every 15 (`config/modules/liveCam.ts`). Nothing else: no photos, no globe, no
 seasonal modules. Setup and daily use
 are in `README.md`.
 
