@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { isLiveCamCovering, subscribeLiveCamCovering } from "../lib/earthBackdrop";
 import { ENDED, PLAYING, youTubeApi, type YouTubePlayer } from "../lib/youtube";
 import type { FireplaceConfig, FireplaceSource } from "../types";
 
@@ -35,11 +36,18 @@ const RETRY_MS = 60_000;
  *
  * Each fades in from black once it plays — YouTube's a few seconds later,
  * once its title has cleared off the picture.
+ *
+ * With SHOW "fireplace+webcam" the webcam (LiveCam) fades in over it on its
+ * timer. Once the webcam covers the whole screen the fire pauses, so the
+ * Pi 3 decodes one video, not two, and it plays on again as the webcam
+ * starts to fade out, so the fire is moving by the time it shows through.
  */
 export default function Fireplace({ config }: { config: FireplaceConfig }) {
   const sources = config.sources;
   const quality = config.quality ?? DEFAULTS.quality;
   const zoom = config.zoom ?? DEFAULTS.zoom;
+  // Under the webcam: paused, out of sight (lib/earthBackdrop.ts).
+  const paused = useSyncExternalStore(subscribeLiveCamCovering, isLiveCamCovering);
 
   const [which, setWhich] = useState(0);
   // A fresh start each time this moves on.
@@ -66,13 +74,14 @@ export default function Fireplace({ config }: { config: FireplaceConfig }) {
   return (
     <div className="fireplace" aria-hidden="true">
       {typeof source === "string" ? (
-        <FireClip key={key} src={source} onFail={next} />
+        <FireClip key={key} src={source} paused={paused} onFail={next} />
       ) : (
         <FireYouTube
           key={key}
           source={source}
           quality={quality}
           zoom={zoom}
+          paused={paused}
           onFail={next}
         />
       )}
@@ -80,24 +89,41 @@ export default function Fireplace({ config }: { config: FireplaceConfig }) {
   );
 }
 
-/** Calls `onFail` if `on` has not come true within GIVE_UP_MS. */
-function useGiveUp(on: boolean, onFail: () => void): void {
+/** Calls `onFail` if `on` has not come true within GIVE_UP_MS. Not while
+ *  `paused`: the time starts again once it may play. */
+function useGiveUp(on: boolean, paused: boolean, onFail: () => void): void {
   const fail = useRef(onFail);
   fail.current = onFail;
   useEffect(() => {
-    if (on) return;
+    if (on || paused) return;
     const t = setTimeout(() => fail.current(), GIVE_UP_MS);
     return () => clearTimeout(t);
-  }, [on]);
+  }, [on, paused]);
 }
 
 /** A plain video file (.mp4), looping. A clip of a few MB is fetched once and
  *  then loops from memory; keep it to 720p on the Pi 3. */
-function FireClip({ src, onFail }: { src: string; onFail: () => void }) {
+function FireClip({
+  src,
+  paused,
+  onFail,
+}: {
+  src: string;
+  paused: boolean;
+  onFail: () => void;
+}) {
   const [on, setOn] = useState(false);
-  useGiveUp(on, onFail);
+  useGiveUp(on, paused, onFail);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (paused) video.pause();
+    else video.play().catch(() => {});
+  }, [paused]);
   return (
     <video
+      ref={videoRef}
       className={`fireplace-video${on ? " is-on" : ""}`}
       src={src}
       autoPlay
@@ -120,16 +146,20 @@ function FireClip({ src, onFail }: { src: string; onFail: () => void }) {
  * at 30 fps rather than 4K; at 480 it is already 720p at 60 fps, too much
  * for the Pi 3. A fire is soft anyway. `zoom` scales it a little further, so YouTube's edges
  * stay off-screen.
+ *
+ * `paused`: held still under the webcam, and played on when it lifts.
  */
 function FireYouTube({
   source,
   quality,
   zoom,
+  paused,
   onFail,
 }: {
   source: Exclude<FireplaceSource, string>;
   quality: number;
   zoom: number;
+  paused: boolean;
   onFail: () => void;
 }) {
   const id = source.youtube;
@@ -138,9 +168,24 @@ function FireYouTube({
   const width = Math.round((quality * 16) / 9);
   const stageRef = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
-  useGiveUp(on, onFail);
+  useGiveUp(on, paused, onFail);
   const fail = useRef(onFail);
   fail.current = onFail;
+  // For the player's own events, which outlive a render.
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
+  const playerRef = useRef<YouTubePlayer>();
+
+  // Held still under the webcam, played on as it lifts. A player still
+  // loading has no methods yet: it reads `pausedRef` once it is ready.
+  useEffect(() => {
+    try {
+      if (paused) playerRef.current?.pauseVideo();
+      else playerRef.current?.playVideo();
+    } catch {
+      // Not ready yet.
+    }
+  }, [paused]);
 
   // The small player, scaled up to cover the screen.
   const [scale, setScale] = useState(1);
@@ -164,11 +209,15 @@ function FireYouTube({
       if (!gone) fail.current();
     };
 
-    // Once playing: standing still two looks in a row counts as failed.
+    // Once playing: standing still two looks in a row counts as failed —
+    // unless it was told to stand still (`paused`).
     let last = Number.NaN;
     let playing = false;
     const watch = setInterval(() => {
-      if (!playing) return;
+      if (!playing || pausedRef.current) {
+        last = Number.NaN;
+        return;
+      }
       let t = -1;
       try {
         t = player?.getCurrentTime() ?? -1;
@@ -183,7 +232,7 @@ function FireYouTube({
     stage.replaceChildren(mount);
     youTubeApi().then((api) => {
       if (gone) return;
-      player = new api.Player(mount, {
+      player = playerRef.current = new api.Player(mount, {
         width: "100%",
         height: "100%",
         videoId: id,
@@ -202,10 +251,16 @@ function FireYouTube({
         events: {
           onReady: () => {
             player?.mute();
-            player?.playVideo();
+            if (pausedRef.current) player?.pauseVideo();
+            else player?.playVideo();
           },
           onStateChange: ({ data }) => {
             if (data === PLAYING) {
+              // Autoplay starting it under the webcam: still, until it lifts.
+              if (pausedRef.current) {
+                player?.pauseVideo();
+                return;
+              }
               playing = true;
               clearTimeout(showTimer);
               showTimer = setTimeout(() => {
@@ -231,6 +286,7 @@ function FireYouTube({
 
     return () => {
       gone = true;
+      playerRef.current = undefined;
       clearInterval(watch);
       clearTimeout(showTimer);
       try {

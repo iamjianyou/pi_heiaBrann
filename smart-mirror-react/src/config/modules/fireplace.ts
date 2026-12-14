@@ -2,7 +2,9 @@ import type { ModuleDefinition } from "../../types";
 
 // ===== The fire (peis), full screen =====
 // Only on the mirror with `SHOW: "fireplace"` in ../switches.ts: then it is
-// the whole screen, playing without sound, round and round.
+// the whole screen, playing without sound, round and round. With
+// `SHOW: "fireplace+webcam"` the Fløyen webcam takes the screen from it for
+// 2 minutes every 15 (./liveCam.ts), and the fire pauses underneath.
 //
 // `sources` are tried in order, and the first that plays stays:
 //   1. "Fireplace Evenings of Calm: Burning Logs, Crackling Sounds…" by

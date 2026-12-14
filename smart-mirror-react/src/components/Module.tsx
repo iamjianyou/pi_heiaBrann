@@ -55,7 +55,7 @@ const MODULES: Record<ModuleName, Render> = {
 
   // The background: the Fløyen webcam, on a timer (Ulriken off for now)
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
-  // The fire, alone on the screen (SHOW "fireplace" in switches.ts)
+  // The fire, alone or by turns with the webcam (SHOW in switches.ts)
   fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),
 
   // Football

@@ -18,12 +18,18 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             decodes the 1080p stream the whole time (about 40 GB of data
 //             a day): for looking at it, then back to "all".
 //   "fireplace"  only the fire (peis), full screen and non-stop, without
-//             sound (./modules/fireplace.ts). Never in "all": this is the
-//             only way it is shown, and "all" turns it off again.
-// The night sleep still applies to all three. (../pi_nordboveien also has
+//             sound (./modules/fireplace.ts). Never in "all": this mode
+//             and the next are the only ways it is shown.
+//   "fireplace+webcam"  the fire and the Fløyen webcam by turns, full
+//             screen: the fire, with the webcam fading in over it on its
+//             timer (2 minutes at :00, :15, :30, :45; `showMs` and `everyMs`
+//             in ./modules/liveCam.ts), through the low-activity hours too.
+//             The fire pauses under the webcam, so the Pi 3 decodes one
+//             video at a time.
+// The night sleep still applies to all four. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
-export type ShowMode = "all" | "webcam" | "fireplace";
-export const SHOW: ShowMode = "webcam";
+export type ShowMode = "all" | "webcam" | "fireplace" | "fireplace+webcam";
+export const SHOW: ShowMode = "fireplace+webcam";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low

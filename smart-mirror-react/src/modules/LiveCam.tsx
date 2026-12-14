@@ -116,7 +116,8 @@ function clockIn(timeZone: string): string {
  *
  * On this mirror there is no globe, no photos and no photo strip: it keeps
  * its own timer (`everyMs`, phaseAt above), fades in over the black, and
- * fades back out to it.
+ * fades back out to it — or, with SHOW "fireplace+webcam", over the fire,
+ * which pauses while the covering flag is up (Fireplace).
  */
 export default function LiveCam({ config }: { config: LiveCamConfig }) {
   const showMs = config.showMs ?? DEFAULTS.showMs;

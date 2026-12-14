@@ -60,6 +60,16 @@ if (SHOW === "fireplace") {
       ...m,
       config: { ...m.config, everyMs: undefined, alwaysOn: true },
     }));
+} else if (SHOW === "fireplace+webcam") {
+  // The fire, and the webcam over it on its own timer (`everyMs`), on
+  // through the low-activity windows. The fire first, so the webcam stacks
+  // on top of it; it pauses while the webcam covers it (Fireplace).
+  config.modules = [
+    fireplace,
+    ...config.modules
+      .filter((m) => m.module === "livecam" && !m.disabled)
+      .map((m) => ({ ...m, config: { ...m.config, alwaysOn: true } })),
+  ];
 }
 
 export default config;

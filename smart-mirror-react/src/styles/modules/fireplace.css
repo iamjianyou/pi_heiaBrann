@@ -1,4 +1,5 @@
-/* ---- The fire (peis), full screen: SHOW "fireplace" in config/switches.ts ---- */
+/* ---- The fire (peis), full screen: SHOW "fireplace" or "fireplace+webcam"
+   in config/switches.ts ---- */
 .region.fullscreen .fireplace-module,
 .region.fullscreen .fireplace-module .module-content,
 .fireplace {
