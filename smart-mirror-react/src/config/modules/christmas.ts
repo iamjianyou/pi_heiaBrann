@@ -1,19 +1,33 @@
 import type { ModuleDefinition } from "../../types";
+import { SHOW } from "../switches";
 
-// ===== The Christmas greeting: "God Jul" over a tree, bottom right =====
-// Gold script over a tree of light: a gold ribbon spiralling down, a string
-// of twinkling lights along it, and a gold star (modules/Christmas.tsx).
-// In every SHOW mode (../switches.ts): beside the football panel, and over
-// the fire and the webcam too.
+// ===== The Christmas greeting, on the right =====
+// Two looks (modules/christmas/), fading from one to the other:
+//   "spiral"  "God Jul" in gold script over a gold ribbon of lights spiralling
+//             down, with a gold star: over the fire, and on the black.
+//   "nordic"  "G O D  J U L" in spaced capitals over a tree of thin ivory
+//             lines with red baubles, among sparkling stars, big and small:
+//             while the webcam is up.
+// In every SHOW mode (../switches.ts), over the fire and the webcam too. With
+// the football panel on screen ("all") it is small, in the bottom-right
+// corner beside the panel; otherwise big, filling the right of the screen
+// from near the top to the foot.
 // It comes by itself every year: from 1 December until the end of 26
 // December (`until` is the first day it is gone). "01-07" keeps it through
-// the new year. Try it out of season with ?show=christmas.
+// the new year. Try it out of season with ?show=christmas, and either look
+// with ?christmas=spiral or ?christmas=nordic.
+const besideFootball = SHOW === "all";
+
 const christmas: ModuleDefinition = {
   module: "christmas",
   position: "bottom_right",
   showYearly: { from: "12-01", until: "12-27" },
   config: {
     greeting: "God Jul",
+    look: "spiral",
+    webcamLook: "nordic",
+    scale: besideFootball ? 1 : 1.75,
+    fromRight: besideFootball ? undefined : 0.185,
   },
 };
 

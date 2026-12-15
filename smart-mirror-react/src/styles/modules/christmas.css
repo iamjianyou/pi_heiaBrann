@@ -1,33 +1,71 @@
 /* ---- The Christmas greeting (modules/Christmas.tsx) ----
-   "God Jul" in gold script over the tree, in the bottom-right corner: the
-   column the football panel leaves free, and clear of the webcam's caption
-   (bottom centre). Over the fire and the webcam as well as the black, so a
-   faint dark haze sits behind it. Nothing here repaints: the twinkle and
-   the star's glow are opacity only. */
+   A greeting over a tree, at the foot of the right side, in one of two
+   looks: the gold spiral (modules/christmas/Spiral.tsx) and the Nordic
+   lines (christmas/Nordic.tsx), the second while the webcam is up. Placed
+   clear of the webcam's caption (bottom centre). Over the fire and the
+   webcam as well as the black, so a faint dark haze sits behind it. Nothing
+   here repaints: the twinkle and the star's glow are opacity only.
+
+   Every size is in --u, one pixel of the greeting at its smallest (264 px
+   wide) on a 1080-high screen, times its `scale`, and it grows with the
+   screen's height: the same on the Pi and in a smaller browser window.
+   `fromRight` (--xmas-from-right) stands its centre that far in from the
+   right edge, a share of the screen's width; without it, it sits in the
+   corner. Both set in config/modules/christmas.ts. */
 
 .christmas-module {
   margin-bottom: 0;
 }
 
 .xmas {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 264px;
-  padding-top: 8px;
+  --u: calc(var(--xmas-scale, 1) * 100vh / 1080);
+  /* The looks stand in the same cell, one over the other, on one floor. */
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  width: calc(264 * var(--u));
+  margin-right: max(
+    0px,
+    calc(var(--xmas-from-right, 0) * 100vw - var(--gap-body) - 132 * var(--u))
+  );
+  padding-top: calc(8 * var(--u));
   /* Lifts it off a bright sky or fire. Still: drawn once. */
   background: radial-gradient(closest-side, rgba(0, 0, 0, 0.38), rgba(0, 0, 0, 0));
 }
 
+/* One look, and the fade to the other when the webcam comes or goes. The
+   one not on screen is hidden once faded, its twinkle paused. */
+.xmas-look {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition:
+    opacity 2.5s ease-in-out,
+    visibility 0s;
+}
+.xmas-look-off {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 2.5s ease-in-out,
+    visibility 0s linear 2.5s;
+}
+.xmas-look-off * {
+  animation-play-state: paused;
+}
+
 .xmas-greeting {
   font-family: "Great Vibes", "Snell Roundhand", "Apple Chancery", cursive;
-  font-size: 72px;
+  font-size: calc(72 * var(--u));
   font-weight: 400;
   line-height: 1;
   white-space: nowrap;
-  /* Room for the script's loops, which would otherwise fall outside the box
-     the gold is painted in. */
-  padding: 0.08em 0.18em 0.12em;
+  /* Room for the script's loops (the top of the G, the tail of the J): the
+     gold is painted only inside this box, so a loop outside it is cut off.
+     The margins give the room back, so the layout stays as it was. */
+  padding: 0.3em 0.28em 0.22em;
+  margin: -0.22em -0.1em -0.1em;
   background: linear-gradient(180deg, #fff4c8 0%, #ecc767 42%, #c08d2e 72%, #f1d98a 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -35,26 +73,26 @@
   /* A text-shadow would paint over the clipped gold; a drop-shadow sits
      under it. Still, so drawn once. */
   text-shadow: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85))
-    drop-shadow(0 0 14px rgba(255, 205, 110, 0.3));
+  filter: drop-shadow(0 0.03em 0.04em rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 0.2em rgba(255, 205, 110, 0.3));
 }
 
 /* A hairline of gold with a small star in it, under the greeting. */
 .xmas-divider {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: calc(8 * var(--u));
   /* Below the loop of the J. */
-  margin-top: 8px;
+  margin-top: calc(8 * var(--u));
   color: #e6c06a;
-  font-size: 12px;
+  font-size: calc(12 * var(--u));
   line-height: 1;
   text-shadow: 0 0 6px rgba(255, 210, 120, 0.6);
 }
 .xmas-divider span {
   display: block;
-  width: 54px;
-  height: 1px;
+  width: calc(54 * var(--u));
+  height: max(1px, var(--u));
   background: linear-gradient(90deg, rgba(230, 192, 106, 0), #e6c06a);
 }
 .xmas-divider span:last-child {
@@ -62,12 +100,12 @@
 }
 
 /* The tree and its layers, one on another in the same 240 × 420 box (the
-   SVG's own units, so a point in it is a pixel here). */
+   SVG's own units, so a point in it is one --u here). */
 .xmas-tree {
   position: relative;
-  width: 240px;
-  height: 420px;
-  margin-top: 10px;
+  width: calc(240 * var(--u));
+  height: calc(420 * var(--u));
+  margin-top: calc(10 * var(--u));
 }
 .xmas-tree svg {
   position: absolute;
@@ -80,10 +118,10 @@
 /* The star's glow, behind the tree: centred on the star at (120, 30). */
 .xmas-star-glow {
   position: absolute;
-  left: 76px;
-  top: -14px;
-  width: 88px;
-  height: 88px;
+  left: calc(76 * var(--u));
+  top: calc(-14 * var(--u));
+  width: calc(88 * var(--u));
+  height: calc(88 * var(--u));
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -128,5 +166,86 @@
   }
   50% {
     opacity: 1;
+  }
+}
+
+/* ---- The Nordic look ------------------------------------------------- */
+
+.xmasn-greeting {
+  font-family: "Josefin Sans", "Nunito", sans-serif;
+  font-size: calc(38 * var(--u));
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5em;
+  /* The spacing after the last letter, taken back so the word is centred. */
+  margin-right: -0.5em;
+  color: #f1ebdd;
+  text-shadow:
+    0 calc(2 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.85),
+    0 0 calc(14 * var(--u)) rgba(255, 246, 220, 0.25);
+}
+
+/* A short red line under it. */
+.xmasn-rule {
+  width: calc(36 * var(--u));
+  height: max(1px, calc(2 * var(--u)));
+  margin: calc(14 * var(--u)) 0 calc(6 * var(--u));
+  background: #c8102e;
+}
+
+/* Thin ivory lines over the webcam: a dark edge keeps them clear of a pale
+   sky. Still, so drawn once. */
+.xmasn-art {
+  filter: drop-shadow(0 0 calc(1.5 * var(--u)) rgba(0, 0, 0, 0.9));
+}
+
+/* The soft light round the outlined star, at (120, 52). */
+.xmasn-star-glow {
+  position: absolute;
+  left: calc(86 * var(--u));
+  top: calc(18 * var(--u));
+  width: calc(68 * var(--u));
+  height: calc(68 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 250, 235, 0.55) 0%,
+    rgba(255, 240, 200, 0.2) 40%,
+    rgba(255, 240, 200, 0) 70%
+  );
+  animation: xmas-glow 5s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* The sparkle: three layers of stars, each flashing up and fading at its
+   own pace, so one star or another is always catching the light. */
+.xmas-sparkle {
+  animation: xmas-sparkle 3.4s ease-in-out infinite;
+  will-change: opacity;
+}
+.xmas-sparkle-1 {
+  animation-duration: 4.6s;
+  animation-delay: -1.9s;
+}
+.xmas-sparkle-2 {
+  animation-duration: 5.8s;
+  animation-delay: -3.7s;
+}
+
+@keyframes xmas-sparkle {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  42% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.3;
   }
 }

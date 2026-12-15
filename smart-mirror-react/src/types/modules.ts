@@ -184,9 +184,24 @@ export interface FireplaceConfig {
   zoom?: number;
 }
 
-/** The Christmas greeting: a tree with its lights and a line of script
- *  (Christmas). */
+/** A look of the Christmas greeting: "spiral", "God Jul" in gold script
+ *  over a spiral of lights; "nordic", "G O D  J U L" in spaced capitals
+ *  over a tree of thin lines among sparkling stars. */
+export type ChristmasLook = "spiral" | "nordic";
+
+/** The Christmas greeting: a tree and a greeting over it (Christmas). */
 export interface ChristmasConfig {
   /** The greeting over the tree. Default "God Jul". */
   greeting?: string;
+  /** Its look. Default "spiral". */
+  look?: ChristmasLook;
+  /** Its look while the webcam is up; it fades from one to the other.
+   *  Default: `look`. */
+  webcamLook?: ChristmasLook;
+  /** How big: 1 is the corner size beside the football panel, 264 px wide
+   *  on a 1080-high screen. It grows with the screen's height. Default 1. */
+  scale?: number;
+  /** Where its centre stands, in from the right edge, as a share of the
+   *  screen's width (0.185: under a fifth). Omit to sit in the corner. */
+  fromRight?: number;
 }

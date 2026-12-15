@@ -6,8 +6,9 @@ Nations League) and Bergen's clock and weather down the left (MET Norway),
 with the Pi box (the Pi's own temperature, CPU, memory) at its foot, and
 the live webcam on Fløyen filling the background for 2 minutes every 15
 (`config/modules/liveCam.ts`; Ulriken is there, commented out). In
-December, "God Jul" over a Christmas tree in the bottom-right corner
-(`config/modules/christmas.ts`), in every SHOW mode. Nothing else: no
+December, "God Jul" over a Christmas tree on the right
+(`config/modules/christmas.ts`), in every SHOW mode: a gold spiral, the
+Nordic lines while the webcam is up; small beside the football panel. Nothing else: no
 photos, no globe. Setup and daily use are in `README.md`.
 
 It is a trimmed copy of the sibling repo `../pi_nordboveien` (the full Bergen
@@ -65,8 +66,9 @@ src/modules/             WorldCupMatches (the football panel, with
                          a clip if YouTube will not play; only with SHOW
                          "fireplace" or "fireplace+webcam", where it
                          pauses under the webcam; lib/youtube.ts),
-                         Christmas ("God Jul" over a tree, 1–26 Dec;
-                         one still SVG, only the lights twinkle)
+                         Christmas (+ christmas/: "God Jul" over a tree,
+                         1–26 Dec, two looks; still SVGs, only the lights
+                         and stars twinkle)
 src/lib/                 data clients (espn, weather, system) and small stores
 src/styles/main.css      ordered @import list — the ORDER IS THE CASCADE
 ```

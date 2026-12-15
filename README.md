@@ -25,7 +25,7 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | Webcam: Fløyen, Ulriken (off for now), how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
 | Sleep (16:00–08:50 every day, football or not) | `smart-mirror-react/src/config/switches.ts` |
-| The Christmas greeting ("God Jul" over a tree, bottom right, 1–26 December; `?show=christmas` to try it) | `smart-mirror-react/src/config/modules/christmas.ts` |
+| The Christmas greeting ("God Jul" over a tree on the right, 1–26 December: a gold spiral, the Nordic lines while the webcam is up; `?show=christmas` to try it, `&christmas=nordic` for one look) | `smart-mirror-react/src/config/modules/christmas.ts` |
 
 Try it on a PC: `cd smart-mirror-react && npm install && npm run dev`, then
 open <http://localhost:3000> at 1920×1080.
