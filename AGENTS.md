@@ -7,8 +7,9 @@ with the Pi box (the Pi's own temperature, CPU, memory) at its foot, and
 the live webcam on Fløyen filling the background for 2 minutes every 15
 (`config/modules/liveCam.ts`; Ulriken is there, commented out). In
 December, "God Jul" over a Christmas tree on the right
-(`config/modules/christmas.ts`), in every SHOW mode: a gold spiral, the
-Nordic lines while the webcam is up; small beside the football panel. Nothing else: no
+(`config/modules/christmas.ts`), in every SHOW mode: the Nordic lines
+among sparkling stars (a gold spiral is the other look); small beside the
+football panel. Nothing else: no
 photos, no globe. Setup and daily use are in `README.md`.
 
 It is a trimmed copy of the sibling repo `../pi_nordboveien` (the full Bergen

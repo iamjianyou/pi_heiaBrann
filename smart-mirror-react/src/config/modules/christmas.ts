@@ -2,12 +2,16 @@ import type { ModuleDefinition } from "../../types";
 import { SHOW } from "../switches";
 
 // ===== The Christmas greeting, on the right =====
-// Two looks (modules/christmas/), fading from one to the other:
-//   "spiral"  "God Jul" in gold script over a gold ribbon of lights spiralling
-//             down, with a gold star: over the fire, and on the black.
+// Two looks (modules/christmas/):
 //   "nordic"  "G O D  J U L" in spaced capitals over a tree of thin ivory
-//             lines with red baubles, among sparkling stars, big and small:
-//             while the webcam is up.
+//             lines with red baubles and little bulbs going off and on,
+//             among sparkling stars, big and small. The one in use, over
+//             the fire and the webcam alike.
+//   "spiral"  "God Jul" in gold script over a gold ribbon of lights spiralling
+//             down, going off and on, with a gold star.
+// `look` is the one on screen; `webcamLook: "spiral"` (say) would give the
+// webcam a look of its own, fading from one to the other as it comes and
+// goes.
 // In every SHOW mode (../switches.ts), over the fire and the webcam too. With
 // the football panel on screen ("all") it is small, in the bottom-right
 // corner beside the panel; otherwise big, filling the right of the screen
@@ -24,8 +28,7 @@ const christmas: ModuleDefinition = {
   showYearly: { from: "12-01", until: "12-27" },
   config: {
     greeting: "God Jul",
-    look: "spiral",
-    webcamLook: "nordic",
+    look: "nordic",
     scale: besideFootball ? 1 : 1.75,
     fromRight: besideFootball ? undefined : 0.185,
   },
