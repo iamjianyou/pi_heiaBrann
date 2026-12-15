@@ -40,7 +40,7 @@ export const SLEEP: SleepSettings = {
   // Every day from 16:00 until 08:50 the next morning, football or not:
   // nothing runs, the screen is black. A window that runs past midnight
   // counts on the day it ends, so every day is listed.
-  windows: [{ days: EVERY_DAY, start: "16:00", end: "08:50" }],
+  windows: [{ days: EVERY_DAY, start: "8:50", end: "16:00" }],
   // Earlier sleep on nights with no football to follow (`noFootballWindows`,
   // e.g. 21:00–06:30) has nothing to add while the window above starts at
   // 16:00, so there is none.
