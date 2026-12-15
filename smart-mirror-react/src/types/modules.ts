@@ -184,6 +184,20 @@ export interface FireplaceConfig {
   zoom?: number;
 }
 
+/** The pictures of an album in src/assets/photos over the whole screen, one
+ *  at a time, each fading into the next (Photos). */
+export interface PhotosConfig {
+  /** The album: a folder in src/assets/photos, several with commas
+   *  ("xMasTeam,summer"), or "*" for every picture there. Default "*". */
+  album?: string;
+  /** How long each stays once it has faded in, in ms. Default 20000. */
+  holdMs?: number;
+  /** How long one takes to fade into the next, in ms. Default 3000. */
+  fadeMs?: number;
+  /** A new random order every round, or by file name (false). Default true. */
+  shuffle?: boolean;
+}
+
 /** A look of the Christmas greeting: "spiral", "God Jul" in gold script
  *  over a spiral of lights; "nordic", "G O D  J U L" in spaced capitals
  *  over a tree of thin lines among sparkling stars. */

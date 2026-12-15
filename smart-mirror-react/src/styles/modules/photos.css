@@ -1,0 +1,22 @@
+/* ---- The photos, full screen, one fading into the next: SHOW "photos" in
+   config/switches.ts (Photos.tsx) ---- */
+.region.fullscreen .photos-module,
+.region.fullscreen .photos-module .module-content,
+.photos {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+}
+/* Two canvases, one photo each; Photos.tsx brings the new one on top and
+   fades it in over the other. */
+.photos-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  will-change: opacity;
+  pointer-events: none;
+}

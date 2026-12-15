@@ -6,6 +6,7 @@ import Christmas from "../modules/Christmas";
 import Clock from "../modules/Clock";
 import Fireplace from "../modules/Fireplace";
 import LiveCam from "../modules/LiveCam";
+import Photos from "../modules/Photos";
 import PrecipNowcast from "../modules/PrecipNowcast";
 import SystemInfo from "../modules/SystemInfo";
 import Weather from "../modules/Weather";
@@ -17,6 +18,7 @@ import type {
   LiveCamConfig,
   ModuleDefinition,
   ModuleName,
+  PhotosConfig,
   PrecipNowcastConfig,
   SystemInfoConfig,
   WeatherConfig,
@@ -60,6 +62,8 @@ const MODULES: Record<ModuleName, Render> = {
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
   // The fire, alone or by turns with the webcam (SHOW in switches.ts)
   fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),
+  // The photos, one fading into the next (SHOW "photos")
+  photos: entry<PhotosConfig>((c) => <Photos config={c} />),
 
   // The Christmas greeting, bottom right, in December
   christmas: entry<ChristmasConfig>((c) => <Christmas config={c} />),

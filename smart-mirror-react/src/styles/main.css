@@ -24,6 +24,9 @@
 /* The fire, alone or by turns with the webcam (SHOW "fireplace", "fireplace+webcam") */
 @import "./modules/fireplace.css";
 
+/* The photos, full screen, one fading into the next (SHOW "photos") */
+@import "./modules/photos.css";
+
 /* The Christmas greeting, bottom right, in December */
 @import "./modules/christmas.css";
 

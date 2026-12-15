@@ -7,6 +7,7 @@ import norwayClock from "./modules/norwayClock";
 import norwayWeatherNow from "./modules/norwayWeatherNow";
 import norwayRainNowcast from "./modules/norwayRainNowcast";
 import norwayWeatherForecast from "./modules/norwayWeatherForecast";
+import photos from "./modules/photos";
 import systemInfo from "./modules/systemInfo";
 import { LOW_ACTIVITY, SHOW, SLEEP } from "./switches";
 
@@ -52,6 +53,10 @@ const config: AppConfig = {
 if (SHOW === "fireplace") {
   // Just the fire: it is in no other mode, so it is not in the list above.
   config.modules = [fireplace];
+} else if (SHOW === "photos") {
+  // Just the photos of one album in src/assets/photos (./modules/photos.ts),
+  // one fading into the next: in no other mode either.
+  config.modules = [photos];
 } else if (SHOW === "webcam") {
   // Just the webcam: no timer (`everyMs`), so it plays non-stop, and on
   // through the low-activity windows.
@@ -81,7 +86,9 @@ if (SHOW === "fireplace") {
 }
 
 // The Christmas greeting (bottom right, in December: ./modules/christmas.ts)
-// in every mode: beside the football panel, over the fire and the webcam.
-config.modules = [...config.modules, christmas];
+// in every mode but "photos": beside the football panel, over the fire and
+// the webcam. Not over the photos, which have their own greetings and trees
+// and people right across them; drop the condition to have it there too.
+if (SHOW !== "photos") config.modules = [...config.modules, christmas];
 
 export default config;

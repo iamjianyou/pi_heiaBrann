@@ -27,10 +27,20 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             The clock and the weather down the left come with the
 //             webcam, never over the fire. The fire pauses under the
 //             webcam, so the Pi 3 decodes one video at a time.
-// The night sleep still applies to all four. (../pi_nordboveien also has
+//   "photos"  only the photos of one album (a folder in src/assets/photos,
+//             "xMasTeam" now), full screen, one at a time, each fading
+//             into the next (./modules/photos.ts: the album, how long each
+//             stays, random order or A to Z). Never in "all", and without
+//             the Christmas greeting.
+// The night sleep still applies to all five. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
-export type ShowMode = "all" | "webcam" | "fireplace" | "fireplace+webcam";
-export const SHOW: ShowMode = "fireplace+webcam";
+export type ShowMode =
+  | "all"
+  | "webcam"
+  | "fireplace"
+  | "fireplace+webcam"
+  | "photos";
+export const SHOW: ShowMode = "photos";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low

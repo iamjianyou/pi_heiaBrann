@@ -12,10 +12,10 @@ import { SHOW } from "../switches";
 // `look` is the one on screen; `webcamLook: "spiral"` (say) would give the
 // webcam a look of its own, fading from one to the other as it comes and
 // goes.
-// In every SHOW mode (../switches.ts), over the fire and the webcam too. With
-// the football panel on screen ("all") it is small, in the bottom-right
-// corner beside the panel; otherwise big, filling the right of the screen
-// from near the top to the foot.
+// In every SHOW mode (../switches.ts) but "photos" (../index.ts), over the
+// fire and the webcam too. With the football panel on screen ("all") it is
+// small, in the bottom-right corner beside the panel; otherwise big, filling
+// the right of the screen from near the top to the foot.
 // It comes by itself every year: from 1 December until the end of 26
 // December (`until` is the first day it is gone). "01-07" keeps it through
 // the new year. Try it out of season with ?show=christmas, and either look
