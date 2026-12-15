@@ -183,3 +183,10 @@ export interface FireplaceConfig {
    *  YouTube's own edges stay off-screen. Default 1.04. */
   zoom?: number;
 }
+
+/** The Christmas greeting: a tree with its lights and a line of script
+ *  (Christmas). */
+export interface ChristmasConfig {
+  /** The greeting over the tree. Default "God Jul". */
+  greeting?: string;
+}

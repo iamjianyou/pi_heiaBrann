@@ -24,6 +24,9 @@
 /* The fire, alone or by turns with the webcam (SHOW "fireplace", "fireplace+webcam") */
 @import "./modules/fireplace.css";
 
+/* The Christmas greeting, bottom right, in December */
+@import "./modules/christmas.css";
+
 /* Football */
 @import "./modules/football/scorers.css";
 @import "./modules/football/match-strip.css";

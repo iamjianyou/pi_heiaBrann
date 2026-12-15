@@ -24,7 +24,8 @@ export type ModuleName =
   | "worldcupmatches"
   | "systeminfo"
   | "livecam"
-  | "fireplace";
+  | "fireplace"
+  | "christmas";
 
 export interface ModuleDefinition {
   module: ModuleName;

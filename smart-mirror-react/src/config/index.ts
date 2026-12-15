@@ -1,4 +1,5 @@
 import type { AppConfig, ModuleName } from "../types";
+import christmas from "./modules/christmas";
 import eliteserien from "./modules/eliteserien";
 import fireplace from "./modules/fireplace";
 import liveCam from "./modules/liveCam";
@@ -78,5 +79,9 @@ if (SHOW === "fireplace") {
       ),
   ];
 }
+
+// The Christmas greeting (bottom right, in December: ./modules/christmas.ts)
+// in every mode: beside the football panel, over the fire and the webcam.
+config.modules = [...config.modules, christmas];
 
 export default config;

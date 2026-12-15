@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import appConfig from "../config";
 import { onGlass, rainSide } from "../lib/glassLayout";
 import { canStandDown } from "../lib/moduleSchedule";
+import Christmas from "../modules/Christmas";
 import Clock from "../modules/Clock";
 import Fireplace from "../modules/Fireplace";
 import LiveCam from "../modules/LiveCam";
@@ -10,6 +11,7 @@ import SystemInfo from "../modules/SystemInfo";
 import Weather from "../modules/Weather";
 import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
+  ChristmasConfig,
   ClockConfig,
   FireplaceConfig,
   LiveCamConfig,
@@ -58,6 +60,9 @@ const MODULES: Record<ModuleName, Render> = {
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
   // The fire, alone or by turns with the webcam (SHOW in switches.ts)
   fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),
+
+  // The Christmas greeting, bottom right, in December
+  christmas: entry<ChristmasConfig>((c) => <Christmas config={c} />),
 
   // Football
   worldcupmatches: entry<WorldCupMatchesConfig>((c) => (
