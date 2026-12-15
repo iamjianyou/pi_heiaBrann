@@ -30,7 +30,7 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 // The night sleep still applies to all four. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
 export type ShowMode = "all" | "webcam" | "fireplace" | "fireplace+webcam";
-export const SHOW: ShowMode = "webcam";
+export const SHOW: ShowMode = "fireplace+webcam";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low
