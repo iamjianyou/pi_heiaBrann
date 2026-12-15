@@ -1,0 +1,9 @@
+[Unit]
+Description=Wi-Fi watchdog (reconnect the Pi; reboot if offline too long)
+
+[Service]
+Type=oneshot
+ExecStart=%h/Documents/pi_heiaBrann/deploy/wifi-watchdog.sh
+# One offline run tries every saved network and power-cycles the radio; the
+# script stops starting new attempts after 7 minutes.
+TimeoutStartSec=600

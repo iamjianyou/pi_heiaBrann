@@ -1,0 +1,12 @@
+[Unit]
+Description=Check the Wi-Fi every minute and reconnect if it is gone
+
+[Timer]
+# Give NetworkManager two minutes after boot to connect by itself.
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+Unit=wifi-watchdog.service
+
+[Install]
+WantedBy=timers.target

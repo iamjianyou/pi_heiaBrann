@@ -64,13 +64,15 @@ mkdir -p ~/Documents && cd ~/Documents
 git clone git@github.com:iamjianyou/pi_heiaBrann.git
 cd pi_heiaBrann/smart-mirror-react && npm install
 
-# 4. The services: the kiosk, and the poll that deploys every push
+# 4. The services: the kiosk, the poll that deploys every push, and the
+#    Wi-Fi watchdog that reconnects the Pi whenever it drops
 mkdir -p ~/.config/systemd/user
 cp ~/Documents/pi_heiaBrann/deploy/*.service ~/Documents/pi_heiaBrann/deploy/*.timer \
    ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now smart-mirror.service
 systemctl --user enable --now smart-mirror-update.timer
+systemctl --user enable --now wifi-watchdog.timer
 
 # 5. Keep them running with nobody logged in
 loginctl enable-linger "$USER"
@@ -93,3 +95,44 @@ systemctl --user start smart-mirror.service           # mirror on
 journalctl --user -u smart-mirror.service -e          # kiosk log
 cat ~/.local/state/smart-mirror/update.log            # deploys so far
 ```
+
+## Wi-Fi: reconnects by itself
+
+`deploy/wifi-watchdog.sh` runs every minute (`wifi-watchdog.timer`) and keeps
+the Pi online:
+
+- **Once per boot**, on every saved Wi-Fi network: NetworkManager retries it
+  forever (by default it gives up after 4 tries and leaves the Pi offline
+  until someone reconnects it by hand), and Wi-Fi power save is off (a known
+  cause of drops on the Pi).
+- **Every minute** it checks that wlan0 is connected and traffic gets through
+  (the router answers a ping, or a web request succeeds). After two failed
+  checks it reconnects: radio on, rescan, NetworkManager's own pick, then each
+  saved network in turn, then the radio off and on. It does this on every
+  run until the Pi is back.
+- **Still offline after 15 minutes:** it reboots the Pi, at most once an hour,
+  so a router that stays off all day does not cause a reboot loop. Online
+  through Ethernet: it does nothing.
+
+The script runs from the repo, so a push updates it; the two unit files are
+copied once. On a Pi set up before the watchdog existed:
+
+```bash
+cp ~/Documents/pi_heiaBrann/deploy/wifi-watchdog.service \
+   ~/Documents/pi_heiaBrann/deploy/wifi-watchdog.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now wifi-watchdog.timer
+```
+
+```bash
+cat ~/.local/state/smart-mirror/wifi-watchdog.log        # reconnects, reboots (quiet while online)
+systemctl --user list-timers wifi-watchdog.timer         # is it scheduled?
+touch ~/.local/state/smart-mirror/wifi-watchdog.disabled # pause it (rm to resume)
+# see what it would do, changing nothing:
+WIFI_WATCHDOG_DRY_RUN=1 WIFI_WATCHDOG_TEST_LINK_DOWN=1 ~/Documents/pi_heiaBrann/deploy/wifi-watchdog.sh
+```
+
+A new Wi-Fi network: `nmcli device wifi connect <SSID> --ask`. The watchdog
+tries it from the next run, and sets its retries and power save at the next
+boot. If the log says a setting was "not allowed", set it once by hand:
+`sudo nmcli connection modify <SSID> connection.autoconnect-retries 0 802-11-wireless.powersave 2`.

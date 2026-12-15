@@ -29,6 +29,9 @@ it runs `git reset --hard`, then `npm install` if
   `/api/system` in `vite/systemStats.ts` exist only while Vite runs.
 - The systemd units in `deploy/` were copied by hand to
   `~/.config/systemd/user/` on the Pi; editing them here changes nothing there.
+  The scripts they run (`auto-update.sh`, `wifi-watchdog.sh`, which reconnects
+  the Wi-Fi every minute and reboots after 15 min offline) run from the repo,
+  so a push does change those.
 
 ## Commands (run in `smart-mirror-react/`)
 
