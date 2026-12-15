@@ -51,7 +51,9 @@
     opacity 2.5s ease-in-out,
     visibility 0s linear 2.5s;
 }
-.xmas-look-off * {
+/* Two classes, so this beats each animation's own rule (whose `animation`
+   shorthand would set it running again). */
+.xmas .xmas-look-off * {
   animation-play-state: paused;
 }
 
@@ -133,29 +135,37 @@
   will-change: opacity;
 }
 
-/* The twinkle: the glow of the lights on the front of the spiral, in three
-   layers, each brightening and fading at its own pace, so the string
-   shimmers rather than blinks. */
+/* The lights on the front of the spiral, off and on ("av og på"): four
+   layers, each lit about half the time and switching with a quick soft
+   fade, each at its own pace, so the string sparkles and never repeats. */
 .xmas-twinkle {
-  animation: xmas-twinkle 4.2s ease-in-out infinite;
+  animation: xmas-blink 2.3s ease-in-out infinite;
   will-change: opacity;
 }
 .xmas-twinkle-1 {
-  animation-duration: 5.1s;
-  animation-delay: -1.7s;
+  animation-duration: 3s;
+  animation-delay: -1.1s;
 }
 .xmas-twinkle-2 {
-  animation-duration: 6.3s;
-  animation-delay: -3.4s;
+  animation-duration: 3.8s;
+  animation-delay: -2.6s;
+}
+.xmas-twinkle-3 {
+  animation-duration: 4.7s;
+  animation-delay: -0.7s;
 }
 
-@keyframes xmas-twinkle {
-  0%,
-  100% {
-    opacity: 0.12;
+@keyframes xmas-blink {
+  0% {
+    opacity: 0.04;
   }
-  50% {
+  8%,
+  48% {
     opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0.04;
   }
 }
 

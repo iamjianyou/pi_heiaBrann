@@ -4,8 +4,8 @@
  * warm lights along it, and a gold star on top.
  *
  * Kind to the Pi 3: the tree is one still SVG, drawn once. Only the lights
- * on the front of the spiral twinkle, as three thin layers that fade in and
- * out at their own pace (opacity only, which the compositor does without
+ * on the front of the spiral go off and on, as four thin layers that each
+ * switch at their own pace (opacity only, which the compositor does without
  * repainting), and the star's glow breathes the same way. The geometry is
  * worked out once, when the module loads.
  */
@@ -19,14 +19,17 @@ export default function Spiral({ greeting }: { greeting: string }) {
       <div className="xmas-tree" aria-hidden="true">
         <div className="xmas-star-glow" />
         <Tree />
-        {[0, 1, 2].map((g) => (
+        {BLINK_GROUPS.map((g) => (
           <svg
             key={g}
             className={`xmas-twinkle xmas-twinkle-${g}`}
             viewBox={`0 0 ${W} ${H}`}
           >
             {FRONT_LIGHTS.filter((l) => l.group === g).map((l, i) => (
-              <circle key={i} cx={l.x} cy={l.y} r={6.5} fill="url(#xmas-light-glow)" />
+              <g key={i}>
+                <circle cx={l.x} cy={l.y} r={6.5} fill="url(#xmas-light-glow)" />
+                <circle cx={l.x} cy={l.y} r={1.9} fill="#fffaf0" />
+              </g>
             ))}
           </svg>
         ))}
@@ -93,8 +96,9 @@ function ribbon(front: boolean): string {
 const RIBBON_FRONT = ribbon(true);
 const RIBBON_BACK = ribbon(false);
 
-/** The lights, evenly along the ribbon. The front ones twinkle, each in one
- *  of three groups taken in turn, so neighbours never brighten together. */
+/** The lights, evenly along the ribbon. The front ones go off and on, each
+ *  in one of four groups, mixed so neighbours seldom switch together and no
+ *  group runs in a pattern along the string. */
 const LIGHTS: readonly SpiralPt[] = (() => {
   const out: SpiralPt[] = [];
   let run = 0;
@@ -109,7 +113,11 @@ const LIGHTS: readonly SpiralPt[] = (() => {
   }
   return out;
 })();
-const FRONT_LIGHTS = LIGHTS.filter((l) => l.front).map((l, i) => ({ ...l, group: i % 3 }));
+const BLINK_GROUPS = [0, 1, 2, 3];
+const FRONT_LIGHTS = LIGHTS.filter((l) => l.front).map((l, i) => ({
+  ...l,
+  group: (i * 5 + Math.floor(i / 4)) % BLINK_GROUPS.length,
+}));
 const BACK_LIGHTS = LIGHTS.filter((l) => !l.front);
 
 /** A five-pointed star centred on (cx, cy). */
@@ -168,8 +176,8 @@ function Tree() {
         <circle key={i} cx={l.x} cy={l.y} r={1.2} fill="#ffe2a0" opacity={0.35} />
       ))}
 
-      {/* The front: the gold ribbon and its string of lights (the twinkle
-          layers add their glow) */}
+      {/* The front: the gold ribbon and its string of bulbs, unlit (the
+          blink layers light them) */}
       <path
         d={RIBBON_FRONT}
         fill="none"
@@ -178,7 +186,7 @@ function Tree() {
         strokeLinecap="round"
       />
       {FRONT_LIGHTS.map((l, i) => (
-        <circle key={i} cx={l.x} cy={l.y} r={1.8} fill="#fff6dc" />
+        <circle key={i} cx={l.x} cy={l.y} r={1.5} fill="#e8c98a" opacity={0.4} />
       ))}
 
       {/* The star */}

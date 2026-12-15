@@ -30,7 +30,10 @@ export default function Nordic({ greeting }: { greeting: string }) {
               </g>
             ))}
             {LIGHTS.filter((l) => l.group === g).map((l, i) => (
-              <circle key={`l${i}`} cx={l.x} cy={l.y} r={6} fill="url(#xmasn-glow)" />
+              <g key={`l${i}`}>
+                <circle cx={l.x} cy={l.y} r={6} fill="url(#xmasn-glow)" />
+                <circle cx={l.x} cy={l.y} r={2} fill="#ffe7a8" />
+              </g>
             ))}
           </svg>
         ))}
@@ -62,7 +65,7 @@ const BAUBLES = BRANCHES.filter((b) => b.i % 3 === 1).map((b) => ({
   y: b.y + 7,
 }));
 
-/** Warm little lights, which twinkle with the stars. */
+/** Warm little bulbs, which go off and on with the stars. */
 const LIGHTS = BRANCHES.filter((b) => b.i % 4 === 2).map((b, k) => ({
   x: CX + (b.i % 2 ? 1 : -1) * b.w * 0.45,
   y: b.y + 6,
@@ -147,7 +150,7 @@ function Tree() {
         <circle key={i} cx={b.x} cy={b.y} r={3.6} fill={RED} />
       ))}
       {LIGHTS.map((l, i) => (
-        <circle key={i} cx={l.x} cy={l.y} r={2} fill="#ffe7a8" />
+        <circle key={i} cx={l.x} cy={l.y} r={1.6} fill="#e8c98a" opacity={0.4} />
       ))}
 
       {/* The stars, faint: the sparkle layers light them in turn */}
