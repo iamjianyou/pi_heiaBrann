@@ -207,7 +207,7 @@ export default function Photos({ config }: { config: PhotosConfig }) {
 
 /** On a timer: whether `now` (epoch ms) is in a turn, the first `showMs` of
  *  every `everyMs` counted from the clock, `offsetMs` later. Whole hours
- *  apart from UTC, so 15 min with 7 min gives :07, :22, :37, :52 local. */
+ *  apart from UTC, so 30 min with 7 min gives :07 and :37 local. */
 function inTurn(now: number, everyMs: number, showMs: number, offsetMs: number): boolean {
   const into = (((now - offsetMs) % everyMs) + everyMs) % everyMs;
   return into < showMs;

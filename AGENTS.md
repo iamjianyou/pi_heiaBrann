@@ -12,7 +12,7 @@ Nordic lines among sparkling stars (a gold spiral is the other look); small
 beside the football panel. An album of photos
 (`src/assets/photos/<album>/`, `config/modules/photos.ts`), full screen,
 one fading into the next: non-stop with SHOW "photos", or with
-"fireplace+webcam+photos" over the fire for 2 minutes every 15, between
+"fireplace+webcam+photos" over the fire for 2 minutes every 30, between
 the webcam's turns. Nothing else: no globe. Setup and daily
 use are in `README.md`.
 

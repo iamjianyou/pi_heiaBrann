@@ -34,7 +34,7 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             the Christmas greeting.
 //   "fireplace+webcam+photos"  as "fireplace+webcam", and the photos
 //             come over the fire on their own timer too, between the
-//             webcam's turns: 2 minutes at :07, :22, :37, :52 (`everyMs`,
+//             webcam's turns: 2 minutes at :07 and :37 (`everyMs`,
 //             `showMs`, `offsetMs` in ./modules/photos.ts). The fire
 //             pauses under them, and the Christmas greeting steps aside.
 // The night sleep still applies to all six. (../pi_nordboveien also has
