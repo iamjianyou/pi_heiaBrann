@@ -196,6 +196,14 @@ export interface PhotosConfig {
   fadeMs?: number;
   /** A new random order every round, or by file name (false). Default true. */
   shuffle?: boolean;
+  /** A turn over the fire at the start of every `everyMs`, counted from the
+   *  clock (`offsetMs` later). Omit to show them non-stop. */
+  everyMs?: number;
+  /** How long a turn lasts, ms. Default 120000 (2 min). */
+  showMs?: number;
+  /** How far past the clock's `everyMs` a turn starts, ms: 7 min with
+   *  15 min gives :07, :22, :37, :52, between the webcam's turns. Default 0. */
+  offsetMs?: number;
 }
 
 /** A look of the Christmas greeting: "spiral", "God Jul" in gold script

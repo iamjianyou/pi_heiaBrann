@@ -1,5 +1,5 @@
-/* ---- The photos, full screen, one fading into the next: SHOW "photos" in
-   config/switches.ts (Photos.tsx) ---- */
+/* ---- The photos, full screen, one fading into the next: SHOW "photos" or
+   "fireplace+webcam+photos" in config/switches.ts (Photos.tsx) ---- */
 .region.fullscreen .photos-module,
 .region.fullscreen .photos-module .module-content,
 .photos {
@@ -7,7 +7,21 @@
   inset: 0;
   margin: 0;
   overflow: hidden;
+}
+/* Non-stop, the first photo fades in from black. */
+.photos {
   background: #000;
+}
+/* On a timer, over the fire: the whole slideshow fades in for its turn and
+   out after it (the duration is the config's `fadeMs`, set by Photos.tsx),
+   with nothing of it showing in between. */
+.photos-timed {
+  background: none;
+  opacity: 0;
+  transition: opacity 3s ease-in-out;
+}
+.photos-timed.is-on {
+  opacity: 1;
 }
 /* Two canvases, one photo each; Photos.tsx brings the new one on top and
    fades it in over the other. */

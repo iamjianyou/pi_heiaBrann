@@ -1,9 +1,11 @@
 import type { ModuleDefinition } from "../../types";
 
 // ===== The photos, full screen =====
-// Only on the mirror with `SHOW: "photos"` in ../switches.ts: then the
-// pictures of one album fill the screen one at a time, each fading into the
-// next. An album is a folder in src/assets/photos.
+// Only on the mirror with `SHOW: "fireplace+webcam+photos"` or "photos" in
+// ../switches.ts: then the pictures of one album fill the screen one at a
+// time, each fading into the next. An album is a folder in
+// src/assets/photos. With "fireplace+webcam+photos" they come over the fire
+// on the timer below, between the webcam's turns; with "photos", non-stop.
 //
 // Add or remove a picture by putting it in the album's folder or taking it
 // out: .jpg, .png, .webp or .gif, any size. Each is shown whole, never
@@ -21,8 +23,17 @@ const photos: ModuleDefinition = {
     holdMs: 20 * 1000,
     // How long one takes to fade into the next, in ms.
     fadeMs: 3 * 1000,
-    // A new random order every round; false = by file name, A to Z.
+    // A new random order every round; false = by file name, A to Z. The
+    // order runs on from turn to turn, so each turn brings the next ones.
     shuffle: true,
+    // Their turns over the fire (SHOW "fireplace+webcam+photos"): `showMs`
+    // at the start of every `everyMs` on the clock, `offsetMs` past it —
+    // now 2 minutes at :07, :22, :37, :52, between the webcam's at :00,
+    // :15, :30, :45 (./liveCam.ts). Less often: everyMs 30 min gives
+    // :07 and :37. Ignored with SHOW "photos".
+    everyMs: 15 * 60 * 1000,
+    showMs: 2 * 60 * 1000,
+    offsetMs: 7 * 60 * 1000,
   },
 };
 

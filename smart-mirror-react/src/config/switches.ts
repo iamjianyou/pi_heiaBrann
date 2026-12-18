@@ -32,15 +32,21 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             into the next (./modules/photos.ts: the album, how long each
 //             stays, random order or A to Z). Never in "all", and without
 //             the Christmas greeting.
-// The night sleep still applies to all five. (../pi_nordboveien also has
+//   "fireplace+webcam+photos"  as "fireplace+webcam", and the photos
+//             come over the fire on their own timer too, between the
+//             webcam's turns: 2 minutes at :07, :22, :37, :52 (`everyMs`,
+//             `showMs`, `offsetMs` in ./modules/photos.ts). The fire
+//             pauses under them, and the Christmas greeting steps aside.
+// The night sleep still applies to all six. (../pi_nordboveien also has
 // "globe" and "trick": this mirror has neither module.)
 export type ShowMode =
   | "all"
   | "webcam"
   | "fireplace"
   | "fireplace+webcam"
-  | "photos";
-export const SHOW: ShowMode = "photos";
+  | "photos"
+  | "fireplace+webcam+photos";
+export const SHOW: ShowMode = "fireplace+webcam+photos";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low

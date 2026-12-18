@@ -9,9 +9,11 @@ the live webcam on Fløyen filling the background for 2 minutes every 15
 December, "God Jul" over a Christmas tree on the right
 (`config/modules/christmas.ts`), in every SHOW mode but "photos": the
 Nordic lines among sparkling stars (a gold spiral is the other look); small
-beside the football panel. With SHOW "photos", an album of photos
-(`src/assets/photos/<album>/`, `config/modules/photos.ts`) full screen
-instead, one fading into the next. Nothing else: no globe. Setup and daily
+beside the football panel. An album of photos
+(`src/assets/photos/<album>/`, `config/modules/photos.ts`), full screen,
+one fading into the next: non-stop with SHOW "photos", or with
+"fireplace+webcam+photos" over the fire for 2 minutes every 15, between
+the webcam's turns. Nothing else: no globe. Setup and daily
 use are in `README.md`.
 
 It is a trimmed copy of the sibling repo `../pi_nordboveien` (the full Bergen
@@ -71,7 +73,10 @@ src/modules/             WorldCupMatches (the football panel, with
                          pauses under the webcam; lib/youtube.ts),
                          Photos (an album from src/assets/photos, one
                          fading into the next; each drawn once onto one of
-                         two canvases; only with SHOW "photos"),
+                         two canvases; only with SHOW "photos", non-stop,
+                         or "fireplace+webcam+photos", on a timer, where
+                         the fire pauses under them and the Christmas
+                         greeting steps aside),
                          Christmas (+ christmas/: "God Jul" over a tree,
                          1–26 Dec, two looks; still SVGs, only the lights
                          and stars twinkle)

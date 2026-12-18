@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { setPhotosCovering, setPhotosShowing } from "../lib/earthBackdrop";
 import type { PhotosConfig } from "../types";
 
 const DEFAULTS = {
@@ -6,7 +7,12 @@ const DEFAULTS = {
   holdMs: 20_000,
   fadeMs: 3_000,
   shuffle: true,
+  showMs: 2 * 60 * 1000,
+  offsetMs: 0,
 };
+
+/** A little past a fade's end, so it is surely over. */
+const FADE_MARGIN_MS = 400;
 
 /** Every picture in src/assets/photos, its subfolders (the albums) too, by
  *  its path there ("xMasTeam/team.png") and its address: the files are not
@@ -41,7 +47,9 @@ const SURROUND_DIM = 0.55;
 /**
  * The photos of one album (a folder in src/assets/photos) over the whole
  * screen, one at a time, each fading into the next. `SHOW: "photos"` in
- * config/switches.ts puts them on the mirror.
+ * config/switches.ts puts them on the mirror non-stop; with
+ * "fireplace+webcam+photos" they come over the fire on a timer (`everyMs`),
+ * for `showMs` a turn.
  *
  * Each photo is drawn once onto one of two canvases the size of the screen,
  * whole (never cropped), on a dim blur of its own colours where it is not as
@@ -49,70 +57,160 @@ const SURROUND_DIM = 0.55;
  * screen never dips dark in between; the fade is the only thing that moves.
  * Any size of picture will do: it is decoded, drawn and let go, so only the
  * two canvases stay in memory however big the files are.
+ *
+ * On a timer, a turn starts by drawing its first photo, then fades the whole
+ * slideshow in over the fire; at the end of the turn it fades out, and the
+ * canvases are let go until the next. The shuffled order runs on from turn
+ * to turn, so each turn brings the next photos. While the photos are up the
+ * Christmas greeting steps aside, and once they cover the screen the fire
+ * pauses (lib/earthBackdrop.ts), so the Pi 3 is not decoding it unseen.
  */
 export default function Photos({ config }: { config: PhotosConfig }) {
   const album = config.album ?? DEFAULTS.album;
   const holdMs = config.holdMs ?? DEFAULTS.holdMs;
   const fadeMs = config.fadeMs ?? DEFAULTS.fadeMs;
   const shuffle = config.shuffle ?? DEFAULTS.shuffle;
+  const everyMs = config.everyMs;
+  const showMs = config.showMs ?? DEFAULTS.showMs;
+  const offsetMs = config.offsetMs ?? DEFAULTS.offsetMs;
+  const timed = Boolean(everyMs);
   const first = useRef<HTMLCanvasElement>(null);
   const second = useRef<HTMLCanvasElement>(null);
+  // Where the slideshow is, kept from one turn to the next.
+  const slides = useRef<{ front: number; queue: string[]; last?: string }>({
+    front: -1, // the canvas on top, none before a photo is drawn
+    queue: [],
+  });
 
+  // Its turn: always without a timer; otherwise looked at every second.
+  const [turn, setTurn] = useState(
+    () => !everyMs || inTurn(Date.now(), everyMs, showMs, offsetMs),
+  );
+  useEffect(() => {
+    if (!everyMs) {
+      setTurn(true);
+      return;
+    }
+    const look = () => setTurn(inTurn(Date.now(), everyMs, showMs, offsetMs));
+    look();
+    const t = setInterval(look, 1000);
+    return () => clearInterval(t);
+  }, [everyMs, showMs, offsetMs]);
+
+  // The turn's first photo is drawn: the slideshow may fade in.
+  const [drawn, setDrawn] = useState(false);
+
+  // The slideshow itself, through the turn.
   useEffect(() => {
     const layers = [first.current, second.current];
     const photos = photosIn(album);
-    if (!layers[0] || !layers[1] || photos.length === 0) return;
+    if (!turn || !layers[0] || !layers[1] || photos.length === 0) return;
+    const s = slides.current;
+    s.queue = s.queue.filter((url) => photos.includes(url));
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let front = -1; // the canvas on top, none before the first photo
-    let queue: string[] = [];
-    let last: string | undefined;
 
     const nextPhoto = (): string => {
-      if (queue.length === 0) queue = shuffle ? shuffled(photos, last) : [...photos];
-      last = queue.shift() ?? photos[0];
-      return last ?? "";
+      if (s.queue.length === 0) s.queue = shuffle ? shuffled(photos, s.last) : [...photos];
+      s.last = s.queue.shift() ?? photos[0];
+      return s.last ?? "";
     };
 
-    const showNext = async (failed: number): Promise<void> => {
-      const back = front === 0 ? 1 : 0;
+    const showNext = async (failed: number, firstOfTurn: boolean): Promise<void> => {
+      const back = s.front === 0 ? 1 : 0;
       const canvas = layers[back];
       if (stopped || !canvas) return;
-      const drawn = await paint(canvas, nextPhoto());
+      const ok = await paint(canvas, nextPhoto());
       if (stopped) return;
-      if (!drawn) {
+      if (!ok) {
         // Unreadable: on to the next. If none can be read, try again later.
-        if (failed + 1 < photos.length) return showNext(failed + 1);
-        timer = setTimeout(() => void showNext(0), holdMs);
+        if (failed + 1 < photos.length) return showNext(failed + 1, firstOfTurn);
+        timer = setTimeout(() => void showNext(0, firstOfTurn), holdMs);
         return;
       }
-      // Put on top, from nothing, then faded in over the one on screen.
+      // Put on top of the one before.
       canvas.style.transition = "none";
-      canvas.style.opacity = "0";
       canvas.style.zIndex = "2";
-      const below = layers[front];
+      const below = layers[s.front];
       if (below) below.style.zIndex = "1";
-      void canvas.offsetWidth; // the 0 takes effect before the fade starts
-      canvas.style.transition = `opacity ${fadeMs}ms ease-in-out`;
-      canvas.style.opacity = "1";
-      front = back;
-      if (photos.length > 1) timer = setTimeout(() => void showNext(0), fadeMs + holdMs);
+      if (firstOfTurn && timed) {
+        // On at once: the whole slideshow fades in over the fire instead.
+        canvas.style.opacity = "1";
+      } else {
+        // From nothing, faded in over the one on screen.
+        canvas.style.opacity = "0";
+        void canvas.offsetWidth; // the 0 takes effect before the fade starts
+        canvas.style.transition = `opacity ${fadeMs}ms ease-in-out`;
+        canvas.style.opacity = "1";
+      }
+      s.front = back;
+      if (firstOfTurn) setDrawn(true);
+      if (photos.length > 1) timer = setTimeout(() => void showNext(0, false), fadeMs + holdMs);
     };
 
-    void showNext(0);
+    void showNext(0, true);
     return () => {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [album, holdMs, fadeMs, shuffle]);
+  }, [turn, album, holdMs, fadeMs, shuffle, timed]);
+
+  // Once a turn has ended and faded out: the canvases let go until the next.
+  useEffect(() => {
+    if (turn) return;
+    const t = setTimeout(() => {
+      setDrawn(false);
+      for (const canvas of [first.current, second.current]) {
+        if (!canvas) continue;
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas.style.opacity = "0";
+      }
+      slides.current.front = -1;
+    }, fadeMs + FADE_MARGIN_MS);
+    return () => clearTimeout(t);
+  }, [turn, fadeMs]);
+
+  // Up for the whole turn: the Christmas greeting steps aside. Covering
+  // once faded in, and no longer as the fade-out starts: the fire pauses
+  // in between.
+  const on = turn && drawn;
+  useEffect(() => setPhotosShowing(turn), [turn]);
+  useEffect(() => {
+    if (!on) {
+      setPhotosCovering(false);
+      return;
+    }
+    const t = setTimeout(() => setPhotosCovering(true), fadeMs + FADE_MARGIN_MS);
+    return () => clearTimeout(t);
+  }, [on, fadeMs]);
+  useEffect(
+    () => () => {
+      setPhotosShowing(false);
+      setPhotosCovering(false);
+    },
+    [],
+  );
 
   if (photosIn(album).length === 0) return null;
   return (
-    <div className="photos" aria-hidden="true">
+    <div
+      className={`photos${timed ? " photos-timed" : ""}${on ? " is-on" : ""}`}
+      style={timed ? { transitionDuration: `${fadeMs}ms` } : undefined}
+      aria-hidden="true"
+    >
       <canvas ref={first} className="photos-layer" />
       <canvas ref={second} className="photos-layer" />
     </div>
   );
+}
+
+/** On a timer: whether `now` (epoch ms) is in a turn, the first `showMs` of
+ *  every `everyMs` counted from the clock, `offsetMs` later. Whole hours
+ *  apart from UTC, so 15 min with 7 min gives :07, :22, :37, :52 local. */
+function inTurn(now: number, everyMs: number, showMs: number, offsetMs: number): boolean {
+  const into = (((now - offsetMs) % everyMs) + everyMs) % everyMs;
+  return into < showMs;
 }
 
 /** Draws the photo at `url` onto `canvas`, sized to the screen: whole, in

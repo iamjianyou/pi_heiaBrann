@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { isLiveCamCovering, subscribeLiveCamCovering } from "../lib/earthBackdrop";
+import {
+  isLiveCamCovering,
+  isPhotosCovering,
+  subscribeLiveCamCovering,
+  subscribePhotosCovering,
+} from "../lib/earthBackdrop";
 import { ENDED, PLAYING, youTubeApi, type YouTubePlayer } from "../lib/youtube";
 import type { FireplaceConfig, FireplaceSource } from "../types";
 
@@ -46,8 +51,11 @@ export default function Fireplace({ config }: { config: FireplaceConfig }) {
   const sources = config.sources;
   const quality = config.quality ?? DEFAULTS.quality;
   const zoom = config.zoom ?? DEFAULTS.zoom;
-  // Under the webcam: paused, out of sight (lib/earthBackdrop.ts).
-  const paused = useSyncExternalStore(subscribeLiveCamCovering, isLiveCamCovering);
+  // Under the webcam or the photos: paused, out of sight
+  // (lib/earthBackdrop.ts).
+  const underWebcam = useSyncExternalStore(subscribeLiveCamCovering, isLiveCamCovering);
+  const underPhotos = useSyncExternalStore(subscribePhotosCovering, isPhotosCovering);
+  const paused = underWebcam || underPhotos;
 
   const [which, setWhich] = useState(0);
   // A fresh start each time this moves on.

@@ -55,8 +55,8 @@ if (SHOW === "fireplace") {
   config.modules = [fireplace];
 } else if (SHOW === "photos") {
   // Just the photos of one album in src/assets/photos (./modules/photos.ts),
-  // one fading into the next: in no other mode either.
-  config.modules = [photos];
+  // one fading into the next: no timer (`everyMs`), so non-stop.
+  config.modules = [{ ...photos, config: { ...photos.config, everyMs: undefined } }];
 } else if (SHOW === "webcam") {
   // Just the webcam: no timer (`everyMs`), so it plays non-stop, and on
   // through the low-activity windows.
@@ -66,15 +66,19 @@ if (SHOW === "fireplace") {
       ...m,
       config: { ...m.config, everyMs: undefined, alwaysOn: true },
     }));
-} else if (SHOW === "fireplace+webcam") {
+} else if (SHOW === "fireplace+webcam" || SHOW === "fireplace+webcam+photos") {
   // The fire, and the webcam over it on its own timer (`everyMs`), on
   // through the low-activity windows. The fire first, so the webcam stacks
   // on top of it; it pauses while the webcam covers it (Fireplace).
   // The clock and the weather down the left come with the webcam only
   // (`onlyWithWebcam`): never over the fire.
+  // With "+photos", the photos come over the fire on their own timer too,
+  // between the webcam's turns (./modules/photos.ts), and the fire pauses
+  // under them as well.
   const withWebcam: readonly ModuleName[] = ["clock", "weather", "precipnowcast"];
   config.modules = [
     fireplace,
+    ...(SHOW === "fireplace+webcam+photos" ? [photos] : []),
     ...config.modules
       .filter((m) => !m.disabled && (m.module === "livecam" || withWebcam.includes(m.module)))
       .map((m) =>
@@ -88,7 +92,8 @@ if (SHOW === "fireplace") {
 // The Christmas greeting (bottom right, in December: ./modules/christmas.ts)
 // in every mode but "photos": beside the football panel, over the fire and
 // the webcam. Not over the photos, which have their own greetings and trees
-// and people right across them; drop the condition to have it there too.
+// and people right across them: it fades out while they take their turn in
+// "fireplace+webcam+photos" (Christmas.tsx).
 if (SHOW !== "photos") config.modules = [...config.modules, christmas];
 
 export default config;

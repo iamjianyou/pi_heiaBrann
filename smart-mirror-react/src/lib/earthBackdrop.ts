@@ -202,3 +202,41 @@ export function setLiveCamPlan(value: LiveCamPlan | null): void {
 export function subscribeLiveCamPlan(listener: () => void): () => void {
   return liveCamPlan.subscribe(listener);
 }
+
+/**
+ * "The photos are on screen" (Photos, on its timer): up for the whole of
+ * their turn, from before their fade-in until they start to fade out. The
+ * Christmas greeting steps aside for them (Christmas).
+ */
+const photosShowing = createStore(false);
+
+export function isPhotosShowing(): boolean {
+  return photosShowing.get();
+}
+
+export function setPhotosShowing(on: boolean): void {
+  photosShowing.set(on);
+}
+
+export function subscribePhotosShowing(listener: () => void): () => void {
+  return photosShowing.subscribe(listener);
+}
+
+/**
+ * "The photos are all you can see": faded in, and not yet fading out. The
+ * fire pauses under them as it does under the webcam (Fireplace), so the
+ * Pi 3 is not decoding it unseen.
+ */
+const photosCovering = createStore(false);
+
+export function isPhotosCovering(): boolean {
+  return photosCovering.get();
+}
+
+export function setPhotosCovering(on: boolean): void {
+  photosCovering.set(on);
+}
+
+export function subscribePhotosCovering(listener: () => void): () => void {
+  return photosCovering.subscribe(listener);
+}
