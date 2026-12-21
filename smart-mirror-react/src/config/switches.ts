@@ -8,6 +8,7 @@ import type { LowActivitySettings, SleepSettings } from "../types";
 // =====================================================================
 
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
+const WEEKEND = [6, 0];
 
 // ----- What is on screen ---------------------------------------------
 //   "all"     the whole mirror — normal. The Earth globe turns behind the
@@ -63,8 +64,12 @@ export const SLEEP: SleepSettings = {
   enabled: true,
   // Every day from 16:00 until 08:50 the next morning, football or not:
   // nothing runs, the screen is black. A window that runs past midnight
-  // counts on the day it ends, so every day is listed.
-  windows: [{ days: EVERY_DAY, start: "16:00", end: "08:50" }],
+  // counts on the day it ends, so every day is listed. And all of Saturday
+  // and Sunday: asleep from Friday 16:00 until Monday 08:50.
+  windows: [
+    { days: EVERY_DAY, start: "16:00", end: "08:50" },
+    { days: WEEKEND, start: "00:00", end: "24:00" },
+  ],
   // Earlier sleep on nights with no football to follow (`noFootballWindows`,
   // e.g. 21:00–06:30) has nothing to add while the window above starts at
   // 16:00, so there is none.

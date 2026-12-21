@@ -28,7 +28,7 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | The photos: drop pictures into an album (a folder, now `xMasTeam`) under `smart-mirror-react/src/assets/photos/`; which album, how long each stays, random order or A to Z, how often they come over the fire (`everyMs`, `showMs`, `offsetMs`) | `smart-mirror-react/src/config/modules/photos.ts` |
 | Webcam: Fløyen, Ulriken (off for now), how long (`showMs`), how often with no globe (`everyMs`: with the globe it plays in its gaps) | `smart-mirror-react/src/config/modules/liveCam.ts` |
-| Sleep (16:00–08:50 every day, football or not) | `smart-mirror-react/src/config/switches.ts` |
+| Sleep (16:00–08:50 every day and all weekend, football or not) | `smart-mirror-react/src/config/switches.ts` |
 | The Christmas greeting ("God Jul" over a tree on the right, 1–26 December: the Nordic lines among sparkling stars, or a gold spiral (`look`); `?show=christmas` to try it, `&christmas=spiral` for the other look) | `smart-mirror-react/src/config/modules/christmas.ts` |
 
 Try it on a PC: `cd smart-mirror-react && npm install && npm run dev`, then
