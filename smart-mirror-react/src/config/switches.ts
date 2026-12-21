@@ -54,7 +54,7 @@ export type ShowMode =
   | "fireplace+webcam"
   | "photos"
   | "fireplace+webcam+photos";
-export const SHOW: ShowMode = "all";
+export const SHOW: ShowMode = "fireplace+webcam";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low
