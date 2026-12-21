@@ -28,10 +28,11 @@ const photos: ModuleDefinition = {
     shuffle: true,
     // Their turns over the fire (SHOW "fireplace+webcam+photos"): `showMs`
     // at the start of every `everyMs` on the clock, `offsetMs` past it —
-    // now 2 minutes every half hour, at :07 and :37, between the webcam's
-    // at :00, :15, :30, :45 (./liveCam.ts). More often: everyMs 15 min
-    // gives :07, :22, :37, :52; less: 60 min gives :07 only. Ignored with
-    // SHOW "photos".
+    // now 2 minutes every half hour, at :07 and :37, in the fire's turns
+    // between the webcam's (:00–:05, :10–:15 …, ./liveCam.ts). More often:
+    // everyMs 10 min gives one in each of the fire's turns (:07, :17 …);
+    // less: 60 min gives :07 only. Keep them clear of the webcam's turns.
+    // Ignored with SHOW "photos".
     everyMs: 30 * 60 * 1000,
     showMs: 2 * 60 * 1000,
     offsetMs: 7 * 60 * 1000,

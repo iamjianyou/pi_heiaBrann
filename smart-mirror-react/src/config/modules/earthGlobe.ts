@@ -75,8 +75,8 @@ const earthGlobe: ModuleDefinition = {
     // the clock and weather on their own (../pi_nordboveien has its photos
     // there). This is the GAP, not the cycle — so the spin speed above can
     // change without changing the gap. The cycle is about 10 minutes:
-    // about 5 of globe, 2 of webcam, 3 of black. 2 * 60 * 1000 leaves no
-    // black: the globe and the webcam by turns. Its WebGL loop stops while
+    // about 5 of globe, 5 of webcam (its `showMs` in ./liveCam.ts fills the
+    // gap; a shorter one leaves black after it). Its WebGL loop stops while
     // it is away.
     hiddenMs: 5 * 60 * 1000,
     viewLat: 25, // tipped north so Norway reads

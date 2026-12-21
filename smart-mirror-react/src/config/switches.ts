@@ -29,8 +29,9 @@ const WEEKEND = [6, 0];
 //             and the next are the only ways it is shown.
 //   "fireplace+webcam"  the fire and the Fløyen webcam by turns, full
 //             screen: the fire, with the webcam fading in over it on its
-//             timer (2 minutes at :00, :15, :30, :45; `showMs` and `everyMs`
-//             in ./modules/liveCam.ts), through the low-activity hours too.
+//             timer (5 minutes in every 10: :00–:05, :10–:15 …; `showMs`
+//             and `everyMs` in ./modules/liveCam.ts), so they swap every 5
+//             minutes, through the low-activity hours too.
 //             The clock and the weather down the left come with the
 //             webcam, never over the fire. The fire pauses under the
 //             webcam, so the Pi 3 decodes one video at a time.

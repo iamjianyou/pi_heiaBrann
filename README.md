@@ -6,9 +6,9 @@ clock and weather** (the time and date, the weather now, the 90-minute rain
 strip, the 10-day forecast and the next 24 hours) down the left, with a small
 **Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime).
 Behind them the **Earth globe** from `../pi_nordboveien` turns for about 5
-minutes, then the **live webcam on Fløyen** fills the background for 2
-(Ulriken is ready to take turns with it, switched off for now), then 3
-minutes of black, and the globe again. A trimmed copy of
+minutes, then the **live webcam on Fløyen** fills the background for 5
+(Ulriken is ready to take turns with it, switched off for now), and the
+globe again. A trimmed copy of
 `../pi_nordboveien`: same app, same deploy, fewer modules.
 
 The app is in `smart-mirror-react/` (React + TypeScript + Vite, shown in an

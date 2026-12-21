@@ -39,7 +39,7 @@ const config: AppConfig = {
   modules: [
     // ===== Background, back to front: each draws over the last =====
     // The Earth globe, about 5 minutes, then 5 minutes away: the Fløyen
-    // webcam takes the first 2 of them (Ulriken off), then black.
+    // webcam fills them (Ulriken off; its `showMs`).
     earthGlobe,
     liveCam,
     // ===== Football (top centre) =====

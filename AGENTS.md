@@ -8,10 +8,11 @@ them with SHOW "all", the Earth globe from `../pi_nordboveien`
 (`config/modules/earthGlobe.ts`: Bergen and Shanghai with their clocks, a
 dot on Wenzhou, the flights between Europe and China, the flight out into
 space)
-turns for about 5 minutes, then steps aside for 5: the live webcam on Fløyen takes the first 2 of
-them, then black (`config/modules/liveCam.ts`; Ulriken is there, commented
+turns for about 5 minutes, then steps aside for 5, filled by the live
+webcam on Fløyen (`config/modules/liveCam.ts`; Ulriken is there, commented
 out). SHOW "globe" is the globe alone; in the fire and photo modes there is
-no globe, and the webcam keeps its own timer, 2 minutes every 15. In
+no globe, and the webcam keeps its own timer, 5 minutes in every 10, so
+the fire and the webcam swap every 5. In
 December, "God Jul" over a Christmas tree on the right
 (`config/modules/christmas.ts`), in every SHOW mode but "photos": the
 Nordic lines among sparkling stars (a gold spiral is the other look); small
