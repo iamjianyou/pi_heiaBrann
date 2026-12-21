@@ -55,20 +55,31 @@ export function canStandDown(m: ModuleDefinition): boolean {
   return Boolean(m.hideWithGlobeDaily?.length) || Boolean(m.onlyWithWebcam);
 }
 
-/** showFrom/showUntil window (local time, `showUntil` exclusive), minus the
- *  hideFrom/hideUntil gap (same format, `hideUntil` exclusive), then the
- *  yearly showYearly window and the weekly showDaily/hideDaily windows.
- *  `disabled` is not looked at here: a disabled module is never on. */
-export function isDue(m: ModuleDefinition, now: Date): boolean {
-  if (FORCE_SHOW.includes(m.module)) return true;
-  if (m.showFrom && now < new Date(m.showFrom)) return false;
-  if (m.showUntil && now >= new Date(m.showUntil)) return false;
-  if (m.showYearly && !inYearlyWindow(now, m.showYearly)) return false;
-  if (m.hideFrom || m.hideUntil) {
-    const gapOpen = !m.hideFrom || now >= new Date(m.hideFrom);
-    const gapNotClosed = !m.hideUntil || now < new Date(m.hideUntil);
+/** The one-off dates: the showFrom/showUntil window (local time,
+ *  `showUntil` exclusive), minus the hideFrom/hideUntil gap (same format,
+ *  `hideUntil` exclusive). A module's, and also a globe place's or focus's
+ *  (types/earthGlobe.ts), so a one-day pin takes itself down the same way. */
+export function inOneOffDates(
+  d: Pick<ModuleDefinition, "showFrom" | "showUntil" | "hideFrom" | "hideUntil">,
+  now: Date,
+): boolean {
+  if (d.showFrom && now < new Date(d.showFrom)) return false;
+  if (d.showUntil && now >= new Date(d.showUntil)) return false;
+  if (d.hideFrom || d.hideUntil) {
+    const gapOpen = !d.hideFrom || now >= new Date(d.hideFrom);
+    const gapNotClosed = !d.hideUntil || now < new Date(d.hideUntil);
     if (gapOpen && gapNotClosed) return false;
   }
+  return true;
+}
+
+/** The one-off dates (inOneOffDates), then the yearly showYearly window
+ *  and the weekly showDaily/hideDaily windows. `disabled` is not looked at
+ *  here: a disabled module is never on. */
+export function isDue(m: ModuleDefinition, now: Date): boolean {
+  if (FORCE_SHOW.includes(m.module)) return true;
+  if (!inOneOffDates(m, now)) return false;
+  if (m.showYearly && !inYearlyWindow(now, m.showYearly)) return false;
   if (m.showDaily && !m.showDaily.some((w) => inDayWindow(now, w))) return false;
   if (m.hideDaily?.some((w) => inDayWindow(now, w))) return false;
   return true;

@@ -1,5 +1,6 @@
 import type { AppConfig, ModuleName } from "../types";
 import christmas from "./modules/christmas";
+import earthGlobe from "./modules/earthGlobe";
 import eliteserien from "./modules/eliteserien";
 import fireplace from "./modules/fireplace";
 import liveCam from "./modules/liveCam";
@@ -12,7 +13,8 @@ import systemInfo from "./modules/systemInfo";
 import { LOW_ACTIVITY, SHOW, SLEEP } from "./switches";
 
 // The Heia Brann mirror: the football panel in the middle and Bergen's
-// clock and weather down the left, with the Pi box at its foot. It is a trimmed copy of
+// clock and weather down the left, with the Pi box at its foot, over the
+// Earth globe and the Fløyen webcam by turns. It is a trimmed copy of
 // ../pi_nordboveien, so a module from there comes back by copying its
 // component, its config file and its stylesheet, then listing it below and in
 // MODULES (components/Module.tsx).
@@ -35,7 +37,10 @@ const config: AppConfig = {
   },
 
   modules: [
-    // ===== Background: the Fløyen webcam, 2 min every 15 min (Ulriken off) =====
+    // ===== Background, back to front: each draws over the last =====
+    // The Earth globe, about 5 minutes, then 5 minutes away: the Fløyen
+    // webcam takes the first 2 of them (Ulriken off), then black.
+    earthGlobe,
     liveCam,
     // ===== Football (top centre) =====
     eliteserien,
@@ -53,13 +58,19 @@ const config: AppConfig = {
 if (SHOW === "fireplace") {
   // Just the fire: it is in no other mode, so it is not in the list above.
   config.modules = [fireplace];
+} else if (SHOW === "globe") {
+  // Just the globe: hiddenMs 0 keeps it up, so it never steps aside, and on
+  // through the low-activity windows.
+  config.modules = config.modules
+    .filter((m) => m.module === "earthglobe" && !m.disabled)
+    .map((m) => ({ ...m, config: { ...m.config, hiddenMs: 0, alwaysOn: true } }));
 } else if (SHOW === "photos") {
   // Just the photos of one album in src/assets/photos (./modules/photos.ts),
   // one fading into the next: no timer (`everyMs`), so non-stop.
   config.modules = [{ ...photos, config: { ...photos.config, everyMs: undefined } }];
 } else if (SHOW === "webcam") {
-  // Just the webcam: no timer (`everyMs`), so it plays non-stop, and on
-  // through the low-activity windows.
+  // Just the webcam: no globe and no timer (`everyMs`), so it plays
+  // non-stop, and on through the low-activity windows.
   config.modules = config.modules
     .filter((m) => m.module === "livecam" && !m.disabled)
     .map((m) => ({
@@ -71,7 +82,8 @@ if (SHOW === "fireplace") {
   // through the low-activity windows. The fire first, so the webcam stacks
   // on top of it; it pauses while the webcam covers it (Fireplace).
   // The clock and the weather down the left come with the webcam only
-  // (`onlyWithWebcam`): never over the fire.
+  // (`onlyWithWebcam`): never over the fire. No globe: the webcam keeps its
+  // own timer (`everyMs`).
   // With "+photos", the photos come over the fire on their own timer too,
   // between the webcam's turns (./modules/photos.ts), and the fire pauses
   // under them as well.
@@ -90,10 +102,11 @@ if (SHOW === "fireplace") {
 }
 
 // The Christmas greeting (bottom right, in December: ./modules/christmas.ts)
-// in every mode but "photos": beside the football panel, over the fire and
-// the webcam. Not over the photos, which have their own greetings and trees
-// and people right across them: it fades out while they take their turn in
-// "fireplace+webcam+photos" (Christmas.tsx).
-if (SHOW !== "photos") config.modules = [...config.modules, christmas];
+// in every mode but "photos" and "globe": beside the football panel (over
+// the globe too), over the fire and the webcam. Not over the photos, which
+// have their own greetings and trees and people right across them: it fades
+// out while they take their turn in "fireplace+webcam+photos"
+// (Christmas.tsx). Nor in "globe", which is the Earth by itself.
+if (SHOW !== "photos" && SHOW !== "globe") config.modules = [...config.modules, christmas];
 
 export default config;

@@ -1,0 +1,214 @@
+/* ---- Earth globe (full-screen background) ---- */
+.region.fullscreen .earthglobe-module,
+.region.fullscreen .earthglobe-module .module-content,
+.earth-globe {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+.earth-globe-gl,
+.earth-globe-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* The globe fades in over the photos once its first frame is drawn, and
+   fades out to them at the end of a visit (EarthGlobe adds and drops
+   `earth-globe-on`). Going, it waits half a second first: the photos are
+   only drawn again from that moment, and need it to be ready underneath.
+   Keep the times in step with FADE_IN_MS and FADE_OUT_MS in EarthGlobe.
+   The transform is the move into the corner and back out
+   (styles/corner-view.css), and is listed here as well because a move out
+   of the corner takes its timing from these rules. */
+.earth-globe {
+  opacity: 0;
+  transition:
+    opacity 2.5s ease-in-out 0.5s,
+    transform 2.5s ease-in-out;
+}
+.earth-globe.earth-globe-on {
+  opacity: 1;
+  transition:
+    opacity 2.5s ease-in-out,
+    transform 2.5s ease-in-out;
+}
+/* The names and clocks fade as the Earth moves down into the corner, and
+   come back once it is out again. Settled there, the canvas holds the
+   homes' names alone (drawCornerNames in EarthGlobe.tsx), which fade in
+   and out by themselves, so it is shown again. */
+.earth-globe-labels {
+  transition: opacity 1s ease-in-out 1.5s;
+}
+.earth-globe.corner-view .earth-globe-labels {
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+}
+.earth-globe.corner-view.corner-settled .earth-globe-labels {
+  opacity: 1;
+  transition: opacity 1s ease-in-out 0.5s;
+}
+
+/* ---- The distance ruler (modules/globe/distanceRuler.tsx) ----
+   How far out the camera is on the flight into space, read at a glance: the
+   distance in large figures, and under it the trip's six parts in a row,
+   each in its own colour (ZONES in distanceRuler.tsx), filled as far as the
+   flight has come, with a glowing dot where it is now.
+   A sibling of the fading globe, so the photo strip cannot cover it on
+   Earth. Sizes are in --u, a pixel at 1080p, so it scales with the screen;
+   its height is HEIGHT in distanceRuler.tsx. Nothing in it is drawn again
+   as it moves: the dot and the filling bar are transforms, set there every
+   frame, and the digits change four times a second at most. That file also
+   sets its own transform: lifted above the photo strip while that runs, and
+   gliding down to the foot of the screen as the strip fades out for the
+   flight, over the 1.5s of .photo-strip-away in photo-carousel.css. */
+.earth-distance-ruler {
+  --u: calc(100vh / 1080);
+  position: absolute;
+  left: 50%;
+  z-index: 1;
+  width: min(86vw, calc(720 * var(--u)));
+  height: calc(138 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(14 * var(--u));
+  pointer-events: none;
+  color: #f3f8ff;
+  opacity: 0;
+  transition:
+    opacity 0.7s ease,
+    transform 1.5s ease-in-out;
+}
+.earth-distance-ruler-on {
+  opacity: 1;
+}
+/* A soft pool of dark behind it, so it reads over the bright band of the
+   Milky Way as well as over black. Drawn once. */
+.earth-distance-ruler::before {
+  content: "";
+  position: absolute;
+  inset: calc(-34 * var(--u)) calc(-80 * var(--u)) calc(-26 * var(--u));
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    rgba(2, 6, 14, 0.66),
+    rgba(2, 6, 14, 0.4) 55%,
+    rgba(2, 6, 14, 0)
+  );
+}
+
+/* The distance: a quiet caption, then the number large and the unit beside
+   it in words. Figures of one width, so the number holds still as it
+   counts. */
+.earth-distance-readout {
+  text-align: center;
+  line-height: 1;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.75),
+    0 0 18px rgba(0, 0, 0, 0.55);
+}
+.earth-distance-caption {
+  display: block;
+  margin-bottom: calc(9 * var(--u));
+  font-size: calc(11 * var(--u));
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(206, 220, 242, 0.6);
+}
+.earth-distance-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(10 * var(--u));
+  white-space: nowrap;
+}
+.earth-distance-approx {
+  font-size: calc(24 * var(--u));
+  font-weight: 300;
+  color: rgba(206, 220, 242, 0.6);
+}
+.earth-distance-number {
+  font-size: calc(42 * var(--u));
+  font-weight: 400;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.earth-distance-unit {
+  font-size: calc(20 * var(--u));
+  font-weight: 400;
+  color: rgba(226, 235, 249, 0.86);
+}
+
+/* The trip: six equal stretches along a shallow arc, like the top of an
+   orbit (the SVG's own units, 720 × 64 at 1080p: TRACK_W and TRACK_H in
+   distanceRuler.tsx), the names under them in the box's own type. */
+.earth-distance-track {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 720 / 64;
+}
+.earth-distance-track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.earth-distance-stretch,
+.earth-distance-fill {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.earth-distance-stretch {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+/* Filled as far as the flight has come: the stretches behind it whole and
+   a little softer, the one it is in up to the dot (its dash offset, set by
+   the frame), the ones ahead empty. */
+.earth-distance-fill {
+  stroke: var(--zone);
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.earth-distance-here .earth-distance-fill {
+  opacity: 1;
+}
+.earth-distance-past .earth-distance-fill {
+  stroke-dashoffset: 0;
+  opacity: 0.6;
+}
+.earth-distance-name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: rgba(206, 220, 242, 0.52);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  transition: color 0.6s ease;
+}
+.earth-distance-name.earth-distance-here {
+  font-weight: 700;
+  color: var(--zone);
+}
+
+/* The dot: white, ringed and lit in the colour of the stretch it is in
+   (its `color`, set by distanceRuler.tsx at each border). */
+.earth-distance-marker {
+  transition: color 0.6s ease;
+}
+.earth-distance-halo {
+  fill: currentColor;
+  opacity: 0.22;
+}
+.earth-distance-ring {
+  fill: currentColor;
+}
+.earth-distance-dot {
+  fill: #fff;
+}

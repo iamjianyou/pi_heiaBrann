@@ -56,10 +56,11 @@ function phaseAt(
   everyMs?: number,
 ): Phase {
   if (!schedule) {
-    // No globe (this mirror): its own timer, a turn of `showMs` at the start
-    // of every `everyMs`, buffering `preloadMs` before. Counted from the
-    // epoch, so with a period that divides the hour (15 min) the turns start
-    // on the clock: :00, :15, :30, :45. No `everyMs`: non-stop.
+    // No globe (SHOW "webcam" and the fire's modes): its own timer, a turn
+    // of `showMs` at the start of every `everyMs`, buffering `preloadMs`
+    // before. Counted from the epoch, so with a period that divides the
+    // hour (15 min) the turns start on the clock: :00, :15, :30, :45. No
+    // `everyMs`: non-stop.
     if (!everyMs) return "show";
     const into = now % everyMs;
     if (into < showMs) return "show";
@@ -114,9 +115,11 @@ function clockIn(timeZone: string): string {
  * stream will not load, it stays out of the way (the photos show) and tries
  * again at the next gap.
  *
- * On this mirror there is no globe, no photos and no photo strip: it keeps
- * its own timer (`everyMs`, phaseAt above), fades in over the black, and
- * fades back out to it — or, with SHOW "fireplace+webcam", over the fire,
+ * On this mirror there are no background photos and no photo strip: with
+ * the globe (SHOW "all") it fades in over the globe's last frame and back
+ * out to the black. With no globe (SHOW "webcam" and the fire's modes) it
+ * keeps its own timer (`everyMs`, phaseAt above), fades in over the black
+ * and back out to it — or, with SHOW "fireplace+webcam", over the fire,
  * which pauses while the covering flag is up (Fireplace).
  */
 export default function LiveCam({ config }: { config: LiveCamConfig }) {

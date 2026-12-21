@@ -18,7 +18,8 @@
 /* The foot of the left column: the Pi box */
 @import "./modules/system-info.css";
 
-/* The background: the Fløyen webcam */
+/* The background: the Earth globe, and the Fløyen webcam in its gaps */
+@import "./modules/earth-globe.css";
 @import "./modules/live-cam.css";
 
 /* The fire, alone or by turns with the webcam (SHOW "fireplace", "fireplace+webcam") */

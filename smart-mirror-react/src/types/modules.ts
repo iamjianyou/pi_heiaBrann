@@ -154,7 +154,8 @@ export interface LiveCamConfig {
   showMs?: number;
   /** A turn at the start of every `everyMs` (counted from the clock, so
    *  15 min gives :00, :15, :30, :45). Omit to play non-stop. Ignored where
-   *  a globe sets the turns (../pi_nordboveien). */
+   *  the globe is on the mirror (SHOW "all"): it plays in the globe's gaps
+   *  instead (EarthGlobeConfig's `hiddenMs`). */
   everyMs?: number;
   /** Start buffering this long before a turn, ms, so it is ready the moment
    *  it starts. Default 20000. */

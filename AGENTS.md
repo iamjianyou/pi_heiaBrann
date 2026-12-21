@@ -3,9 +3,15 @@
 A smart mirror on a Raspberry Pi 3: a 1920×1080 screen with the football
 panel in the middle (ESPN: Eliteserien, Brann in the Conference League,
 Nations League) and Bergen's clock and weather down the left (MET Norway),
-with the Pi box (the Pi's own temperature, CPU, memory) at its foot, and
-the live webcam on Fløyen filling the background for 2 minutes every 15
-(`config/modules/liveCam.ts`; Ulriken is there, commented out). In
+with the Pi box (the Pi's own temperature, CPU, memory) at its foot. Behind
+them with SHOW "all", the Earth globe from `../pi_nordboveien`
+(`config/modules/earthGlobe.ts`: Bergen and Shanghai with their clocks, a
+dot on Wenzhou, the flights between Europe and China, the flight out into
+space)
+turns for about 5 minutes, then steps aside for 5: the live webcam on Fløyen takes the first 2 of
+them, then black (`config/modules/liveCam.ts`; Ulriken is there, commented
+out). SHOW "globe" is the globe alone; in the fire and photo modes there is
+no globe, and the webcam keeps its own timer, 2 minutes every 15. In
 December, "God Jul" over a Christmas tree on the right
 (`config/modules/christmas.ts`), in every SHOW mode but "photos": the
 Nordic lines among sparkling stars (a gold spiral is the other look); small
@@ -13,12 +19,14 @@ beside the football panel. An album of photos
 (`src/assets/photos/<album>/`, `config/modules/photos.ts`), full screen,
 one fading into the next: non-stop with SHOW "photos", or with
 "fireplace+webcam+photos" over the fire for 2 minutes every 30, between
-the webcam's turns. Nothing else: no globe. Setup and daily
-use are in `README.md`.
+the webcam's turns. Setup and daily use are in `README.md`.
 
 It is a trimmed copy of the sibling repo `../pi_nordboveien` (the full Bergen
 mirror), with the same architecture and file names. A fix made there to the
-football panel or the weather usually applies here too. To bring a module
+football panel, the weather or the globe usually applies here too: the
+globe (`modules/EarthGlobe.tsx`, `modules/globe/`, `lib/flights.ts`,
+`lib/sky.ts`, `lib/liveClouds.ts`) is Nordboveien's file for file, but for
+EarthGlobe importing `lib/glass.ts`. To bring a module
 back from there, copy its component, its config file and its stylesheet,
 then follow "Add a module" below.
 
@@ -31,7 +39,9 @@ it runs `git reset --hard`, then `npm install` if
 - **Never push to `main` unless the user asks.** It is live within a minute.
 - Commit new files too. A new import left untracked breaks the Pi on restart.
 - The Pi runs the **Vite dev server** (`npm start` = Vite on :3000 +
-  Electron), not a build: the `/api-met` and `/api-sportsdb` proxies in
+  Electron), not a build: the `/api-met` and `/api-sportsdb` proxies and the
+  globe's (`/clouds-live` for the live clouds; `/opensky`, `/adsbfi`,
+  `/adsblol`, `/adsbdb` for the flights) in
   `vite.config.ts`, the ESPN hop in `vite/espnProxy.ts` and the Pi box's
   `/api/system` in `vite/systemStats.ts` exist only while Vite runs.
 - The systemd units in `deploy/` were copied by hand to
@@ -52,13 +62,17 @@ npx tsc --noEmit --module ESNext --moduleResolution bundler --target ES2022 \
 
 No unit tests and no linter: type-check, then look at it in a browser at
 1920×1080. `?wind=11,22` forces a strong wind to see the wind warning.
+With SHOW "all", `?globe` keeps the globe up, `?globe=<lon>` holds it at a
+longitude (5 Bergen, 120 Wenzhou), and `?globe&space=flight` plays the flight
+out into space on a loop.
 
 ## How it fits together
 
 ```
 src/config/index.ts      the module list; order = stacking within a region
 src/config/modules/*.ts  one file per module: position, schedule, config
-src/config/switches.ts   SLEEP (night black screen), LOW_ACTIVITY
+src/config/switches.ts   SHOW (what is on screen), SLEEP (night black
+                         screen), LOW_ACTIVITY
 src/App.tsx              every 30 s: sleep check, which modules are due;
                          each module in an ErrorBoundary
 src/components/Module.tsx  the registry: module name → component
@@ -66,8 +80,14 @@ src/modules/             WorldCupMatches (the football panel, with
                          LiveScoreBar, ConferenceLeague, GoalCelebration,
                          WorldCupScorers), Clock, Weather
                          (+ weatherView/), PrecipNowcast, SystemInfo,
-                         LiveCam (the webcam; lib/glass.ts clears the
-                         panes while it plays), Fireplace (a YouTube fire,
+                         EarthGlobe (+ globe/: the Earth in WebGL, lit by
+                         the real sun, with live clouds and flights, the
+                         sky, and the flight out into space; only with
+                         SHOW "all" or "globe"; publishes its timetable in
+                         lib/earthBackdrop.ts),
+                         LiveCam (the webcam, in the globe's gaps, or on
+                         its own timer with no globe; lib/glass.ts clears
+                         the panes while it or the globe is up), Fireplace (a YouTube fire,
                          a clip if YouTube will not play; only with SHOW
                          "fireplace" or "fireplace+webcam", where it
                          pauses under the webcam; lib/youtube.ts),
@@ -93,9 +113,16 @@ add one line to `MODULES` in `Module.tsx` (the compiler insists on it), add
 ## Things that bite
 
 - **The Pi 3 is slow, with 1 GB of memory.** Avoid extra full-screen layers,
-  big blurs and per-frame animations.
-- **Pictures:** `public/eliteserien.svg` (the logo in the live bar) and the
-  photo albums in `src/assets/photos/` are the only picture files. The
+  big blurs and per-frame animations. The globe is the exception, drawn every
+  frame: it drops its own resolution and frame rate when the Pi cannot keep
+  up, and steps its maps down from `detail: "ultra"` (about 240 MB of GPU
+  memory) by itself when the GPU runs out. If it still judders or the Pi
+  runs short of memory, set `detail: "standard"` in
+  `config/modules/earthGlobe.ts`.
+- **Pictures:** `public/eliteserien.svg` (the logo in the live bar), the
+  photo albums in `src/assets/photos/`, and the globe's maps in
+  `src/assets/earth/` and `src/assets/planets/` (about 25 MB, the same as
+  `../pi_nordboveien`'s) are the only picture files. The
   Haaland picture on Norway's match cards (`/haaland.png`) is absent on
   purpose and hides itself. The repo is public: a photo pushed is anyone's
   to see.

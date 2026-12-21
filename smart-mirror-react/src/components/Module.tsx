@@ -4,6 +4,7 @@ import { onGlass, rainSide } from "../lib/glassLayout";
 import { canStandDown } from "../lib/moduleSchedule";
 import Christmas from "../modules/Christmas";
 import Clock from "../modules/Clock";
+import EarthGlobe from "../modules/EarthGlobe";
 import Fireplace from "../modules/Fireplace";
 import LiveCam from "../modules/LiveCam";
 import Photos from "../modules/Photos";
@@ -14,6 +15,7 @@ import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
   ChristmasConfig,
   ClockConfig,
+  EarthGlobeConfig,
   FireplaceConfig,
   LiveCamConfig,
   ModuleDefinition,
@@ -58,7 +60,9 @@ const MODULES: Record<ModuleName, Render> = {
   // At its foot: the Pi box
   systeminfo: entry<SystemInfoConfig>((c) => <SystemInfo config={c} />),
 
-  // The background: the Fløyen webcam, on a timer (Ulriken off for now)
+  // The background: the Earth globe, and the Fløyen webcam in its gaps
+  // (or on its own timer, with no globe); Ulriken off for now
+  earthglobe: entry<EarthGlobeConfig>((c) => <EarthGlobe config={c} />),
   livecam: entry<LiveCamConfig>((c) => <LiveCam config={c} />),
   // The fire, alone or by turns with the webcam (SHOW in switches.ts)
   fireplace: entry<FireplaceConfig>((c) => <Fireplace config={c} />),

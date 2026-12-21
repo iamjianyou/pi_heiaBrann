@@ -22,6 +22,36 @@ export default defineConfig({
     port: 3000,
     host: true,
     proxy: {
+      // Live cloud cover for the globe (lib/liveClouds) — same-origin here so
+      // WebGL may read the pixels, and so Electron doesn't block it.
+      "/clouds-live": {
+        target: "https://clouds.matteason.co.uk",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/clouds-live/, ""),
+      },
+      // Live aircraft for the globe's flights (lib/flights): OpenSky is the
+      // whole-world list, adsb.fi and adsb.lol the real-time positions, and
+      // adsbdb says which route a callsign flies.
+      "/opensky": {
+        target: "https://opensky-network.org",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/opensky/, ""),
+      },
+      "/adsbfi": {
+        target: "https://opendata.adsb.fi",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/adsbfi/, ""),
+      },
+      "/adsblol": {
+        target: "https://api.adsb.lol",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/adsblol/, ""),
+      },
+      "/adsbdb": {
+        target: "https://api.adsbdb.com",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/adsbdb/, ""),
+      },
       // TheSportsDB: the player cut-outs on a match preview
       // (lib/playerImages) — proxied so Electron doesn't block it.
       "/api-sportsdb": {

@@ -10,9 +10,15 @@ import type { LowActivitySettings, SleepSettings } from "../types";
 const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 // ----- What is on screen ---------------------------------------------
-//   "all"     the whole mirror — normal. The Fløyen webcam takes the
-//             background for 2 minutes every 15 (./modules/liveCam.ts;
-//             Ulriken is off for now).
+//   "all"     the whole mirror — normal. The Earth globe turns behind the
+//             football panel and the clock and weather for about 5
+//             minutes, then steps aside for 5: the Fløyen webcam takes the
+//             first 2 of them (./modules/liveCam.ts; Ulriken is off for
+//             now), then the background is black until the globe comes
+//             back (`hiddenMs` in ./modules/earthGlobe.ts).
+//   "globe"   only the Earth globe, full screen, up and turning the whole
+//             time, through the low-activity hours too
+//             (./modules/earthGlobe.ts). Without the Christmas greeting.
 //   "webcam"  only the Fløyen webcam, full screen and non-stop, through
 //             the low-activity hours too. Heavy for the Pi 3, which
 //             decodes the 1080p stream the whole time (about 40 GB of data
@@ -37,16 +43,18 @@ const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 //             webcam's turns: 2 minutes at :07 and :37 (`everyMs`,
 //             `showMs`, `offsetMs` in ./modules/photos.ts). The fire
 //             pauses under them, and the Christmas greeting steps aside.
-// The night sleep still applies to all six. (../pi_nordboveien also has
-// "globe" and "trick": this mirror has neither module.)
+// The globe is only in "all" and "globe": never over the fire or the photos.
+// The night sleep still applies to all seven. (../pi_nordboveien also has
+// "trick": this mirror has no such module.)
 export type ShowMode =
   | "all"
+  | "globe"
   | "webcam"
   | "fireplace"
   | "fireplace+webcam"
   | "photos"
   | "fireplace+webcam+photos";
-export const SHOW: ShowMode = "fireplace+webcam+photos";
+export const SHOW: ShowMode = "globe";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low

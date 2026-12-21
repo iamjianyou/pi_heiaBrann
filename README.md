@@ -5,9 +5,11 @@ A Raspberry Pi smart mirror with two things on screen: the **football panel**
 clock and weather** (the time and date, the weather now, the 90-minute rain
 strip, the 10-day forecast and the next 24 hours) down the left, with a small
 **Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime).
-Every 15 minutes the **live webcam on Fløyen** fills the background for 2
-minutes (Ulriken is ready to take turns with it, switched off for now). A trimmed copy of `../pi_nordboveien`: same app, same deploy, fewer
-modules.
+Behind them the **Earth globe** from `../pi_nordboveien` turns for about 5
+minutes, then the **live webcam on Fløyen** fills the background for 2
+(Ulriken is ready to take turns with it, switched off for now), then 3
+minutes of black, and the globe again. A trimmed copy of
+`../pi_nordboveien`: same app, same deploy, fewer modules.
 
 The app is in `smart-mirror-react/` (React + TypeScript + Vite, shown in an
 Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
@@ -21,10 +23,11 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | Football: league, clubs, Brann's Conference League bar | `smart-mirror-react/src/config/modules/eliteserien.ts` |
 | Clock: date format | `smart-mirror-react/src/config/modules/norwayClock.ts` |
 | Weather: place (`lat`/`lon`), headings, wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
-| The whole mirror, the Fløyen webcam, the fire (peis) or the photos alone, or the fire with the webcam (and the photos) by turns (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
+| The whole mirror, the globe, the Fløyen webcam, the fire (peis) or the photos alone, or the fire with the webcam (and the photos) by turns (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
+| The globe: its places and clocks, how big, how fast it turns (`secondsPerTurn`), how long it steps aside (`hiddenMs`), where it leans in (`focus`), the flights, how detailed (`detail`) | `smart-mirror-react/src/config/modules/earthGlobe.ts` |
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | The photos: drop pictures into an album (a folder, now `xMasTeam`) under `smart-mirror-react/src/assets/photos/`; which album, how long each stays, random order or A to Z, how often they come over the fire (`everyMs`, `showMs`, `offsetMs`) | `smart-mirror-react/src/config/modules/photos.ts` |
-| Webcam: Fløyen, Ulriken (off for now), how often (`everyMs`), how long (`showMs`) | `smart-mirror-react/src/config/modules/liveCam.ts` |
+| Webcam: Fløyen, Ulriken (off for now), how long (`showMs`), how often with no globe (`everyMs`: with the globe it plays in its gaps) | `smart-mirror-react/src/config/modules/liveCam.ts` |
 | Sleep (16:00–08:50 every day, football or not) | `smart-mirror-react/src/config/switches.ts` |
 | The Christmas greeting ("God Jul" over a tree on the right, 1–26 December: the Nordic lines among sparkling stars, or a gold spiral (`look`); `?show=christmas` to try it, `&christmas=spiral` for the other look) | `smart-mirror-react/src/config/modules/christmas.ts` |
 

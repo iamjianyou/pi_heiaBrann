@@ -26,7 +26,8 @@ export type ModuleName =
   | "livecam"
   | "fireplace"
   | "photos"
-  | "christmas";
+  | "christmas"
+  | "earthglobe";
 
 export interface ModuleDefinition {
   module: ModuleName;
