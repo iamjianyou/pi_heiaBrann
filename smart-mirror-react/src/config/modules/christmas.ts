@@ -13,7 +13,8 @@ import { SHOW } from "../switches";
 // webcam a look of its own, fading from one to the other as it comes and
 // goes.
 // In every SHOW mode (../switches.ts) but "photos" and "globe"
-// (../index.ts), over the fire and the webcam too. With the football panel on screen ("all") it is
+// (../index.ts), over the fire and the webcam too, and on the black of
+// "weather+webcam". With the football panel on screen ("all") it is
 // small, in the bottom-right corner beside the panel; otherwise big, filling
 // the right of the screen from near the top to the foot.
 // It comes by itself every year: from 1 December until the end of 26

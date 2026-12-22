@@ -27,6 +27,7 @@ export type ModuleName =
   | "fireplace"
   | "photos"
   | "christmas"
+  | "weathereffect"
   | "earthglobe";
 
 export interface ModuleDefinition {

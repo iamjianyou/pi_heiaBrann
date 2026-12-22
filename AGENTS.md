@@ -3,7 +3,9 @@
 A smart mirror on a Raspberry Pi 3: a 1920×1080 screen with the football
 panel in the middle (ESPN: Eliteserien, Brann in the Conference League,
 Nations League) and Bergen's clock and weather down the left (MET Norway),
-with the Pi box (the Pi's own temperature, CPU, memory) at its foot. Behind
+under the sky over Bergen now (`config/modules/norwayWeatherEffect.ts`: a
+rain cloud over the clock and drops on the glass, snow, or the sun), with
+the Pi box (the Pi's own temperature, CPU, memory) at its foot. Behind
 them with SHOW "all", the Earth globe from `../pi_nordboveien`
 (`config/modules/earthGlobe.ts`: Bergen and Shanghai with their clocks, a
 dot on Wenzhou, the flights between Europe and China, the flight out into
@@ -12,7 +14,10 @@ turns for about 5 minutes, then steps aside for 5, filled by the live
 webcam on Fløyen (`config/modules/liveCam.ts`; Ulriken is there, commented
 out). SHOW "globe" is the globe alone; in the fire and photo modes there is
 no globe, and the webcam keeps its own timer, 5 minutes in every 10, so
-the fire and the webcam swap every 5. In
+the fire and the webcam swap every 5. SHOW "weather+webcam" (on now) is
+the same with black for the fire: the clock and weather down the left and
+the Christmas tree on the right the whole time, the webcam behind them on
+its timer; the fire's code stays, for the fire's modes. In
 December, "God Jul" over a Christmas tree on the right
 (`config/modules/christmas.ts`), in every SHOW mode but "photos": the
 Nordic lines among sparkling stars (a gold spiral is the other look); small
@@ -27,7 +32,10 @@ mirror), with the same architecture and file names. A fix made there to the
 football panel, the weather or the globe usually applies here too: the
 globe (`modules/EarthGlobe.tsx`, `modules/globe/`, `lib/flights.ts`,
 `lib/sky.ts`, `lib/liveClouds.ts`) is Nordboveien's file for file, but for
-EarthGlobe importing `lib/glass.ts`. To bring a module
+EarthGlobe importing `lib/glass.ts`, and so is the weather effect
+(`modules/WeatherEffect.tsx`, `modules/weatherEffect/`, `lib/sunHeight.ts`,
+`styles/modules/weather-effect.css`). Nordboveien's bike warning in the
+weather (the tent) is left out here on purpose. To bring a module
 back from there, copy its component, its config file and its stylesheet,
 then follow "Add a module" below.
 
@@ -62,7 +70,9 @@ npx tsc --noEmit --module ESNext --moduleResolution bundler --target ES2022 \
 ```
 
 No unit tests and no linter: type-check, then look at it in a browser at
-1920×1080. `?wind=11,22` forces a strong wind to see the wind warning.
+1920×1080. `?wind=11,22` forces a strong wind to see the wind warning;
+`?weather=rain` (drizzle, snow, sunny, partlycloudy, thunderstorm) forces
+the weather effect.
 With SHOW "all", `?globe` keeps the globe up, `?globe=<lon>` holds it at a
 longitude (5 Bergen, 120 Wenzhou), and `?globe&space=flight` plays the flight
 out into space on a loop.
@@ -81,6 +91,10 @@ src/modules/             WorldCupMatches (the football panel, with
                          LiveScoreBar, ConferenceLeague, GoalCelebration,
                          WorldCupScorers), Clock, Weather
                          (+ weatherView/), PrecipNowcast, SystemInfo,
+                         WeatherEffect (+ weatherEffect/: the sky over
+                         the column: rain cloud, snow, sun; tells the
+                         glass panes to collect drops, lib/glassRain.ts;
+                         with the webcam only in the fire's modes),
                          EarthGlobe (+ globe/: the Earth in WebGL, lit by
                          the real sun, with live clouds and flights, the
                          sky, and the flight out into space; only with

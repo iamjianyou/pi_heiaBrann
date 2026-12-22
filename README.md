@@ -3,7 +3,9 @@
 A Raspberry Pi smart mirror with two things on screen: the **football panel**
 (Eliteserien, Brann in Europe, Nations League) in the middle and **Bergen's
 clock and weather** (the time and date, the weather now, the 90-minute rain
-strip, the 10-day forecast and the next 24 hours) down the left, with a small
+strip, today's 08:00–16:00 hour by hour, the 10-day forecast and the next 24
+hours) down the left, under the sky over Bergen now (a rain cloud over the
+clock with drops on the glass, snow, or the sun), with a small
 **Pi box** at its foot (the Pi's CPU temperature and load, memory, uptime).
 Behind them the **Earth globe** from `../pi_nordboveien` turns for about 5
 minutes, then the **live webcam on Fløyen** fills the background for 5
@@ -22,8 +24,9 @@ Electron kiosk). As on the other mirrors, the Pi runs the Vite dev server
 | The modules and their order | `smart-mirror-react/src/config/index.ts` |
 | Football: league, clubs, Brann's Conference League bar | `smart-mirror-react/src/config/modules/eliteserien.ts` |
 | Clock: date format | `smart-mirror-react/src/config/modules/norwayClock.ts` |
-| Weather: place (`lat`/`lon`), headings, wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
-| The whole mirror, the globe, the Fløyen webcam, the fire (peis) or the photos alone, or the fire with the webcam (and the photos) by turns (`SHOW`) | `smart-mirror-react/src/config/switches.ts` |
+| Weather: place (`lat`/`lon`), headings, today's hours (`coreHours`), wind limits | `smart-mirror-react/src/config/modules/norwayWeather*.ts`, `norwayRainNowcast.ts` |
+| The sky over the weather: the rain cloud's look (`cloud`); `?weather=rain` (or `drizzle`, `snow`, `sunny`) to try it on a dry day | `smart-mirror-react/src/config/modules/norwayWeatherEffect.ts` |
+| The whole mirror, the globe, the Fløyen webcam, the fire (peis) or the photos alone, the fire with the webcam (and the photos) by turns, or the clock and weather and the Christmas tree on black with the webcam by turns (`SHOW`, now `"weather+webcam"`) | `smart-mirror-react/src/config/switches.ts` |
 | The globe: its places and clocks, how big, how fast it turns (`secondsPerTurn`), how long it steps aside (`hiddenMs`), where it leans in (`focus`), the flights, how detailed (`detail`) | `smart-mirror-react/src/config/modules/earthGlobe.ts` |
 | The fire: which YouTube video, and the clip it falls back on | `smart-mirror-react/src/config/modules/fireplace.ts` |
 | The photos: drop pictures into an album (a folder, now `xMasTeam`) under `smart-mirror-react/src/assets/photos/`; which album, how long each stays, random order or A to Z, how often they come over the fire (`everyMs`, `showMs`, `offsetMs`) | `smart-mirror-react/src/config/modules/photos.ts` |

@@ -21,6 +21,10 @@ const norwayWeatherForecast: ModuleDefinition = {
       },
       { type: "hourly", header: "Neste 24 timer ⏱️", maxNumberOfHours: 24 },
     ],
+    // Above the days: today's 08:00–16:00, hour by hour ("I dag 08:00 –
+    // 16:00"; after 16:00 tomorrow's), and the 24-hour table picks those
+    // hours out as one band.
+    coreHours: [8, 16],
   },
 };
 

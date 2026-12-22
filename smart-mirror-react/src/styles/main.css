@@ -14,6 +14,8 @@
 @import "./modules/clock.css";
 @import "./modules/weather.css";
 @import "./modules/precip-nowcast.css";
+/* Over it: the rain cloud, snow or sun (the weather effect) */
+@import "./modules/weather-effect.css";
 
 /* The foot of the left column: the Pi box */
 @import "./modules/system-info.css";

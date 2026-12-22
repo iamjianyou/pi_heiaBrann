@@ -5,9 +5,9 @@ import type { ModuleDefinition } from "../../types";
 // every 5 minutes) the live view from Fløyen over Bergen fades in over it
 // for the whole 5-minute gap behind the clock, the weather and the
 // football panel, until the globe comes back. With no globe (SHOW
-// "webcam" and the fire's modes) it keeps its own timer instead: 5 minutes
-// in every 10, on the clock (:00–:05, :10–:15, :20–:25 …), so the fire and
-// the webcam swap every 5 minutes. Its name, the
+// "webcam", the fire's modes and "weather+webcam") it keeps its own timer
+// instead: 5 minutes in every 10, on the clock (:00–:05, :10–:15, :20–:25
+// …), so the fire (or the black) and the webcam swap every 5 minutes. Its name, the
 // air temperature up there right now and the time sit at the foot of the
 // screen — "● Direkte · Fløyen -2°C 13:05". The temperature is MET's
 // nowcast at the camera's `lat`/`lon`, taken at its `altitude`.

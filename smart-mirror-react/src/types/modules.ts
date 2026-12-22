@@ -185,6 +185,20 @@ export interface FireplaceConfig {
   zoom?: number;
 }
 
+/** The sky over one side's town drawn over its column: rain, drizzle, snow
+ *  or a sun burst (WeatherEffect). */
+export interface WeatherEffectConfig {
+  /** Location to read YR conditions for (matches the weather module's). */
+  lat: number;
+  lon: number;
+  /** Which side of the screen the effect strip covers, full height. */
+  side: "left" | "right";
+  /** The rain cloud's look: "cartoon", the flat blue two-lobe cloud over
+   *  the clock (default), or "soft", a cotton-like cloud that passes
+   *  through the clock — behind the time, in front of the date. */
+  cloud?: "cartoon" | "soft";
+}
+
 /** The pictures of an album in src/assets/photos over the whole screen, one
  *  at a time, each fading into the next (Photos). */
 export interface PhotosConfig {

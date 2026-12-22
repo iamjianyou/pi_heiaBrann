@@ -11,6 +11,7 @@ import Photos from "../modules/Photos";
 import PrecipNowcast from "../modules/PrecipNowcast";
 import SystemInfo from "../modules/SystemInfo";
 import Weather from "../modules/Weather";
+import WeatherEffect from "../modules/WeatherEffect";
 import WorldCupMatches from "../modules/WorldCupMatches";
 import type {
   ChristmasConfig,
@@ -24,6 +25,7 @@ import type {
   PrecipNowcastConfig,
   SystemInfoConfig,
   WeatherConfig,
+  WeatherEffectConfig,
   WorldCupMatchesConfig,
 } from "../types";
 import GlassPane from "./GlassPane";
@@ -57,6 +59,8 @@ const MODULES: Record<ModuleName, Render> = {
     />
   )),
   precipnowcast: entry<PrecipNowcastConfig>((c) => <PrecipNowcast config={c} />),
+  // The sky over the column: the rain cloud, the drops on the glass, snow, sun.
+  weathereffect: entry<WeatherEffectConfig>((c) => <WeatherEffect config={c} />),
   // At its foot: the Pi box
   systeminfo: entry<SystemInfoConfig>((c) => <SystemInfo config={c} />),
 

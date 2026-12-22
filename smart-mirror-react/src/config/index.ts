@@ -8,6 +8,7 @@ import norwayClock from "./modules/norwayClock";
 import norwayWeatherNow from "./modules/norwayWeatherNow";
 import norwayRainNowcast from "./modules/norwayRainNowcast";
 import norwayWeatherForecast from "./modules/norwayWeatherForecast";
+import norwayWeatherEffect from "./modules/norwayWeatherEffect";
 import photos from "./modules/photos";
 import systemInfo from "./modules/systemInfo";
 import { LOW_ACTIVITY, SHOW, SLEEP } from "./switches";
@@ -49,6 +50,9 @@ const config: AppConfig = {
     norwayWeatherNow,
     norwayRainNowcast,
     norwayWeatherForecast,
+    // Over the column, full height: the rain cloud, snow or sun over Bergen
+    // now, and the drops on the glass.
+    norwayWeatherEffect,
     // ===== BOTTOM LEFT: the Pi's health, at the foot of the column =====
     systemInfo,
   ],
@@ -81,13 +85,14 @@ if (SHOW === "fireplace") {
   // The fire, and the webcam over it on its own timer (`everyMs`), on
   // through the low-activity windows. The fire first, so the webcam stacks
   // on top of it; it pauses while the webcam covers it (Fireplace).
-  // The clock and the weather down the left come with the webcam only
-  // (`onlyWithWebcam`): never over the fire. No globe: the webcam keeps its
+  // The clock and the weather down the left, and the rain cloud over them
+  // (the weather effect), come with the webcam only (`onlyWithWebcam`):
+  // never over the fire. No globe: the webcam keeps its
   // own timer (`everyMs`).
   // With "+photos", the photos come over the fire on their own timer too,
   // between the webcam's turns (./modules/photos.ts), and the fire pauses
   // under them as well.
-  const withWebcam: readonly ModuleName[] = ["clock", "weather", "precipnowcast"];
+  const withWebcam: readonly ModuleName[] = ["clock", "weather", "precipnowcast", "weathereffect"];
   config.modules = [
     fireplace,
     ...(SHOW === "fireplace+webcam+photos" ? [photos] : []),
@@ -99,11 +104,23 @@ if (SHOW === "fireplace") {
           : { ...m, onlyWithWebcam: true },
       ),
   ];
+} else if (SHOW === "weather+webcam") {
+  // Black, with the clock and the weather down the left the whole time and
+  // the rain cloud over them (the weather effect), and the webcam behind
+  // them on its own timer (`everyMs`), on through the low-activity windows.
+  // No fire, no football panel, no Pi box. The Christmas tree comes below.
+  const kept: readonly ModuleName[] = ["livecam", "clock", "weather", "precipnowcast", "weathereffect"];
+  config.modules = config.modules
+    .filter((m) => !m.disabled && kept.includes(m.module))
+    .map((m) =>
+      m.module === "livecam" ? { ...m, config: { ...m.config, alwaysOn: true } } : m,
+    );
 }
 
 // The Christmas greeting (bottom right, in December: ./modules/christmas.ts)
 // in every mode but "photos" and "globe": beside the football panel (over
-// the globe too), over the fire and the webcam. Not over the photos, which
+// the globe too), over the fire and the webcam, and on the black of
+// "weather+webcam". Not over the photos, which
 // have their own greetings and trees and people right across them: it fades
 // out while they take their turn in "fireplace+webcam+photos"
 // (Christmas.tsx). Nor in "globe", which is the Earth by itself.
