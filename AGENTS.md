@@ -15,9 +15,10 @@ webcam on Fløyen (`config/modules/liveCam.ts`; Ulriken is there, commented
 out). SHOW "globe" is the globe alone; in the fire and photo modes there is
 no globe, and the webcam keeps its own timer, 5 minutes in every 10, so
 the fire and the webcam swap every 5. SHOW "weather+webcam" (on now) is
-the same with black for the fire: the clock and weather down the left and
-the Christmas tree on the right the whole time, the webcam behind them on
-its timer; the fire's code stays, for the fire's modes. In
+the same with black for the fire: the clock and weather down the left
+(from `WEATHER_FROM` in `switches.ts`, 1 January 2027; off until then) and
+the Christmas tree on the right, the webcam behind them on its timer; the
+fire's code stays, for the fire's modes. In
 December, "God Jul" over a Christmas tree on the right
 (`config/modules/christmas.ts`), in every SHOW mode but "photos": the
 Nordic lines among sparkling stars (a gold spiral is the other look); small

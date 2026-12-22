@@ -47,9 +47,10 @@ const WEEKEND = [6, 0];
 //             pauses under them, and the Christmas greeting steps aside.
 //   "weather+webcam"  as "fireplace+webcam" with black where the fire
 //             was: the clock and the weather down the left the whole time
-//             (with the rain cloud over them in rain), the Christmas tree
-//             on the right, and the Fløyen webcam behind them on its timer
-//             (5 minutes in every 10). No football panel, no Pi box.
+//             from `WEATHER_FROM` below (with the rain cloud over them in
+//             rain), the Christmas tree on the right, and the Fløyen webcam
+//             behind them on its timer (5 minutes in every 10). No football
+//             panel, no Pi box.
 // The globe is only in "all" and "globe": never over the fire or the photos.
 // The night sleep still applies to all eight. (../pi_nordboveien also has
 // "trick": this mirror has no such module.)
@@ -63,6 +64,12 @@ export type ShowMode =
   | "fireplace+webcam+photos"
   | "weather+webcam";
 export const SHOW: ShowMode = "weather+webcam";
+
+// With "weather+webcam": the clock and the weather down the left (and the
+// rain cloud over them) are off until this moment, local time, and come by
+// themselves from then on. Until then: black, the Christmas tree (to 26
+// December) and the webcam's turns. null = there the whole time.
+export const WEATHER_FROM: string | null = "2027-01-01T00:00";
 
 // ----- Night sleep: the screen goes dark and every module stops -------
 // Black screen only: the Pi and the monitor stay on. Where it overlaps low

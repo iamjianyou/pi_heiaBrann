@@ -11,7 +11,7 @@ import norwayWeatherForecast from "./modules/norwayWeatherForecast";
 import norwayWeatherEffect from "./modules/norwayWeatherEffect";
 import photos from "./modules/photos";
 import systemInfo from "./modules/systemInfo";
-import { LOW_ACTIVITY, SHOW, SLEEP } from "./switches";
+import { LOW_ACTIVITY, SHOW, SLEEP, WEATHER_FROM } from "./switches";
 
 // The Heia Brann mirror: the football panel in the middle and Bergen's
 // clock and weather down the left, with the Pi box at its foot, over the
@@ -106,14 +106,19 @@ if (SHOW === "fireplace") {
   ];
 } else if (SHOW === "weather+webcam") {
   // Black, with the clock and the weather down the left the whole time and
-  // the rain cloud over them (the weather effect), and the webcam behind
-  // them on its own timer (`everyMs`), on through the low-activity windows.
-  // No fire, no football panel, no Pi box. The Christmas tree comes below.
-  const kept: readonly ModuleName[] = ["livecam", "clock", "weather", "precipnowcast", "weathereffect"];
+  // the rain cloud over them (the weather effect) — from `WEATHER_FROM`
+  // (./switches.ts) on, off until then — and the webcam behind them on its
+  // own timer (`everyMs`), on through the low-activity windows. No fire, no
+  // football panel, no Pi box. The Christmas tree comes below.
+  const column: readonly ModuleName[] = ["clock", "weather", "precipnowcast", "weathereffect"];
   config.modules = config.modules
-    .filter((m) => !m.disabled && kept.includes(m.module))
+    .filter((m) => !m.disabled && (m.module === "livecam" || column.includes(m.module)))
     .map((m) =>
-      m.module === "livecam" ? { ...m, config: { ...m.config, alwaysOn: true } } : m,
+      m.module === "livecam"
+        ? { ...m, config: { ...m.config, alwaysOn: true } }
+        : WEATHER_FROM
+          ? { ...m, showFrom: WEATHER_FROM }
+          : m,
     );
 }
 
